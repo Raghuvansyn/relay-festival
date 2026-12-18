@@ -1,0 +1,997 @@
+{
+  "name": "Pulse Fest",
+  "attendees": 5000,
+  "budget": 500000,
+  "slots": [
+    "09:00",
+    "10:30",
+    "12:00",
+    "13:30",
+    "15:00",
+    "16:30"
+  ],
+  "venues": [
+    {
+      "id": "R1",
+      "name": "Arena",
+      "capacity": 1400,
+      "cost": 5400
+    },
+    {
+      "id": "R2",
+      "name": "Amphitheatre",
+      "capacity": 850,
+      "cost": 3600
+    },
+    {
+      "id": "R3",
+      "name": "Forum",
+      "capacity": 600,
+      "cost": 2900
+    },
+    {
+      "id": "R4",
+      "name": "Gallery",
+      "capacity": 400,
+      "cost": 2400
+    },
+    {
+      "id": "R5",
+      "name": "Studio",
+      "capacity": 320,
+      "cost": 1850
+    },
+    {
+      "id": "R6",
+      "name": "Commons",
+      "capacity": 260,
+      "cost": 1500
+    },
+    {
+      "id": "R7",
+      "name": "North Hall",
+      "capacity": 220,
+      "cost": 1150
+    },
+    {
+      "id": "R8",
+      "name": "Lab A",
+      "capacity": 150,
+      "cost": 900
+    },
+    {
+      "id": "R9",
+      "name": "Lab B",
+      "capacity": 120,
+      "cost": 750
+    },
+    {
+      "id": "R10",
+      "name": "Terrace",
+      "capacity": 90,
+      "cost": 550
+    }
+  ],
+  "volunteers": [
+    {
+      "id": "V01",
+      "slots": [
+        "09:00",
+        "10:30",
+        "12:00"
+      ]
+    },
+    {
+      "id": "V02",
+      "slots": [
+        "09:00",
+        "10:30",
+        "12:00"
+      ]
+    },
+    {
+      "id": "V03",
+      "slots": [
+        "09:00",
+        "10:30",
+        "12:00"
+      ]
+    },
+    {
+      "id": "V04",
+      "slots": [
+        "09:00",
+        "10:30",
+        "12:00"
+      ]
+    },
+    {
+      "id": "V05",
+      "slots": [
+        "09:00",
+        "10:30",
+        "12:00"
+      ]
+    },
+    {
+      "id": "V06",
+      "slots": [
+        "09:00",
+        "10:30",
+        "12:00"
+      ]
+    },
+    {
+      "id": "V07",
+      "slots": [
+        "09:00",
+        "10:30",
+        "12:00"
+      ]
+    },
+    {
+      "id": "V08",
+      "slots": [
+        "09:00",
+        "10:30",
+        "12:00"
+      ]
+    },
+    {
+      "id": "V09",
+      "slots": [
+        "09:00",
+        "10:30",
+        "12:00"
+      ]
+    },
+    {
+      "id": "V10",
+      "slots": [
+        "09:00",
+        "10:30",
+        "12:00"
+      ]
+    },
+    {
+      "id": "V11",
+      "slots": [
+        "09:00",
+        "10:30",
+        "12:00"
+      ]
+    },
+    {
+      "id": "V12",
+      "slots": [
+        "09:00",
+        "10:30",
+        "12:00"
+      ]
+    },
+    {
+      "id": "V13",
+      "slots": [
+        "13:30",
+        "15:00",
+        "16:30"
+      ]
+    },
+    {
+      "id": "V14",
+      "slots": [
+        "13:30",
+        "15:00",
+        "16:30"
+      ]
+    },
+    {
+      "id": "V15",
+      "slots": [
+        "13:30",
+        "15:00",
+        "16:30"
+      ]
+    },
+    {
+      "id": "V16",
+      "slots": [
+        "13:30",
+        "15:00",
+        "16:30"
+      ]
+    },
+    {
+      "id": "V17",
+      "slots": [
+        "13:30",
+        "15:00",
+        "16:30"
+      ]
+    },
+    {
+      "id": "V18",
+      "slots": [
+        "13:30",
+        "15:00",
+        "16:30"
+      ]
+    },
+    {
+      "id": "V19",
+      "slots": [
+        "13:30",
+        "15:00",
+        "16:30"
+      ]
+    },
+    {
+      "id": "V20",
+      "slots": [
+        "13:30",
+        "15:00",
+        "16:30"
+      ]
+    },
+    {
+      "id": "V21",
+      "slots": [
+        "13:30",
+        "15:00",
+        "16:30"
+      ]
+    },
+    {
+      "id": "V22",
+      "slots": [
+        "13:30",
+        "15:00",
+        "16:30"
+      ]
+    },
+    {
+      "id": "V23",
+      "slots": [
+        "13:30",
+        "15:00",
+        "16:30"
+      ]
+    },
+    {
+      "id": "V24",
+      "slots": [
+        "13:30",
+        "15:00",
+        "16:30"
+      ]
+    },
+    {
+      "id": "V25",
+      "slots": [
+        "10:30",
+        "12:00",
+        "13:30",
+        "15:00",
+        "16:30"
+      ]
+    },
+    {
+      "id": "V26",
+      "slots": [
+        "09:00",
+        "12:00",
+        "13:30",
+        "15:00",
+        "16:30"
+      ]
+    },
+    {
+      "id": "V27",
+      "slots": [
+        "09:00",
+        "10:30",
+        "13:30",
+        "15:00",
+        "16:30"
+      ]
+    },
+    {
+      "id": "V28",
+      "slots": [
+        "09:00",
+        "10:30",
+        "12:00",
+        "15:00",
+        "16:30"
+      ]
+    },
+    {
+      "id": "V29",
+      "slots": [
+        "09:00",
+        "10:30",
+        "12:00",
+        "13:30",
+        "16:30"
+      ]
+    },
+    {
+      "id": "V30",
+      "slots": [
+        "09:00",
+        "10:30",
+        "12:00",
+        "13:30",
+        "15:00"
+      ]
+    },
+    {
+      "id": "V31",
+      "slots": [
+        "10:30",
+        "12:00",
+        "13:30",
+        "15:00",
+        "16:30"
+      ]
+    },
+    {
+      "id": "V32",
+      "slots": [
+        "09:00",
+        "12:00",
+        "13:30",
+        "15:00",
+        "16:30"
+      ]
+    },
+    {
+      "id": "V33",
+      "slots": [
+        "09:00",
+        "10:30",
+        "13:30",
+        "15:00",
+        "16:30"
+      ]
+    },
+    {
+      "id": "V34",
+      "slots": [
+        "09:00",
+        "10:30",
+        "12:00",
+        "15:00",
+        "16:30"
+      ]
+    },
+    {
+      "id": "V35",
+      "slots": [
+        "09:00",
+        "10:30",
+        "12:00",
+        "13:30",
+        "16:30"
+      ]
+    },
+    {
+      "id": "V36",
+      "slots": [
+        "09:00",
+        "10:30",
+        "12:00",
+        "13:30",
+        "15:00"
+      ]
+    },
+    {
+      "id": "V37",
+      "slots": [
+        "09:00",
+        "10:30",
+        "12:00",
+        "13:30",
+        "15:00",
+        "16:30"
+      ]
+    },
+    {
+      "id": "V38",
+      "slots": [
+        "09:00",
+        "10:30",
+        "12:00",
+        "13:30",
+        "15:00",
+        "16:30"
+      ]
+    },
+    {
+      "id": "V39",
+      "slots": [
+        "09:00",
+        "10:30",
+        "12:00",
+        "13:30",
+        "15:00",
+        "16:30"
+      ]
+    },
+    {
+      "id": "V40",
+      "slots": [
+        "09:00",
+        "10:30",
+        "12:00",
+        "13:30",
+        "15:00",
+        "16:30"
+      ]
+    },
+    {
+      "id": "V41",
+      "slots": [
+        "09:00",
+        "10:30",
+        "12:00",
+        "13:30",
+        "15:00",
+        "16:30"
+      ]
+    },
+    {
+      "id": "V42",
+      "slots": [
+        "09:00",
+        "10:30",
+        "12:00",
+        "13:30",
+        "15:00",
+        "16:30"
+      ]
+    },
+    {
+      "id": "V43",
+      "slots": [
+        "09:00",
+        "10:30",
+        "12:00",
+        "13:30",
+        "15:00",
+        "16:30"
+      ]
+    },
+    {
+      "id": "V44",
+      "slots": [
+        "09:00",
+        "10:30",
+        "12:00",
+        "13:30",
+        "15:00",
+        "16:30"
+      ]
+    },
+    {
+      "id": "V45",
+      "slots": [
+        "09:00",
+        "10:30",
+        "12:00",
+        "13:30",
+        "15:00",
+        "16:30"
+      ]
+    },
+    {
+      "id": "V46",
+      "slots": [
+        "09:00",
+        "10:30",
+        "12:00",
+        "13:30",
+        "15:00",
+        "16:30"
+      ]
+    },
+    {
+      "id": "V47",
+      "slots": [
+        "09:00",
+        "10:30",
+        "12:00",
+        "13:30",
+        "15:00",
+        "16:30"
+      ]
+    },
+    {
+      "id": "V48",
+      "slots": [
+        "09:00",
+        "10:30",
+        "12:00",
+        "13:30",
+        "15:00",
+        "16:30"
+      ]
+    },
+    {
+      "id": "V49",
+      "slots": [
+        "09:00",
+        "10:30",
+        "12:00",
+        "13:30",
+        "15:00",
+        "16:30"
+      ]
+    },
+    {
+      "id": "V50",
+      "slots": [
+        "09:00",
+        "10:30",
+        "12:00",
+        "13:30",
+        "15:00",
+        "16:30"
+      ]
+    }
+  ],
+  "events": [
+    {
+      "id": "E01",
+      "name": "Opening set",
+      "slot": "09:00",
+      "venue": "R1",
+      "attendance": 1180,
+      "cost": 12600,
+      "priority": 5,
+      "staff": 9,
+      "allowedSlots": [
+        "09:00"
+      ]
+    },
+    {
+      "id": "E02",
+      "name": "Printmaking",
+      "slot": "09:00",
+      "venue": "R7",
+      "attendance": 175,
+      "cost": 7300,
+      "priority": 2,
+      "staff": 3,
+      "allowedSlots": [
+        "09:00",
+        "10:30",
+        "12:00"
+      ]
+    },
+    {
+      "id": "E03",
+      "name": "Street theatre",
+      "slot": "09:00",
+      "venue": "R4",
+      "attendance": 370,
+      "cost": 9100,
+      "priority": 3,
+      "staff": 4,
+      "allowedSlots": [
+        "09:00",
+        "10:30",
+        "12:00"
+      ]
+    },
+    {
+      "id": "E04",
+      "name": "Beat lab",
+      "slot": "09:00",
+      "venue": "R9",
+      "attendance": 94,
+      "cost": 5900,
+      "priority": 2,
+      "staff": 2,
+      "allowedSlots": [
+        "09:00",
+        "10:30",
+        "12:00"
+      ]
+    },
+    {
+      "id": "E05",
+      "name": "Campus quiz",
+      "slot": "09:00",
+      "venue": "R3",
+      "attendance": 520,
+      "cost": 11000,
+      "priority": 4,
+      "staff": 5,
+      "allowedSlots": [
+        "09:00",
+        "10:30",
+        "12:00"
+      ]
+    },
+    {
+      "id": "E06",
+      "name": "Design keynote",
+      "slot": "10:30",
+      "venue": "R2",
+      "attendance": 770,
+      "cost": 16000,
+      "priority": 4,
+      "staff": 6,
+      "allowedSlots": [
+        "10:30",
+        "12:00",
+        "13:30"
+      ],
+      "speaker": "Guest A"
+    },
+    {
+      "id": "E07",
+      "name": "Clay studio",
+      "slot": "10:30",
+      "venue": "R8",
+      "attendance": 128,
+      "cost": 8400,
+      "priority": 2,
+      "staff": 2,
+      "allowedSlots": [
+        "10:30",
+        "12:00",
+        "13:30"
+      ]
+    },
+    {
+      "id": "E08",
+      "name": "Robotics",
+      "slot": "10:30",
+      "venue": "R5",
+      "attendance": 292,
+      "cost": 12200,
+      "priority": 4,
+      "staff": 3,
+      "allowedSlots": [
+        "10:30",
+        "12:00",
+        "13:30"
+      ]
+    },
+    {
+      "id": "E09",
+      "name": "Poetry circle",
+      "slot": "10:30",
+      "venue": "R10",
+      "attendance": 80,
+      "cost": 6200,
+      "priority": 2,
+      "staff": 2,
+      "allowedSlots": [
+        "10:30",
+        "12:00",
+        "13:30"
+      ]
+    },
+    {
+      "id": "E10",
+      "name": "Film screening",
+      "slot": "10:30",
+      "venue": "R4",
+      "attendance": 330,
+      "cost": 9700,
+      "priority": 3,
+      "staff": 4,
+      "allowedSlots": [
+        "10:30",
+        "12:00",
+        "13:30"
+      ]
+    },
+    {
+      "id": "E11",
+      "name": "Dance heats",
+      "slot": "12:00",
+      "venue": "R1",
+      "attendance": 1100,
+      "cost": 14200,
+      "priority": 5,
+      "staff": 8,
+      "allowedSlots": [
+        "12:00"
+      ]
+    },
+    {
+      "id": "E12",
+      "name": "Photo walk",
+      "slot": "12:00",
+      "venue": "R9",
+      "attendance": 108,
+      "cost": 6900,
+      "priority": 2,
+      "staff": 2,
+      "allowedSlots": [
+        "12:00",
+        "13:30",
+        "15:00"
+      ]
+    },
+    {
+      "id": "E13",
+      "name": "Sound design",
+      "slot": "12:00",
+      "venue": "R7",
+      "attendance": 200,
+      "cost": 9200,
+      "priority": 3,
+      "staff": 3,
+      "allowedSlots": [
+        "12:00",
+        "13:30",
+        "15:00"
+      ]
+    },
+    {
+      "id": "E14",
+      "name": "Startup pitch",
+      "slot": "12:00",
+      "venue": "R3",
+      "attendance": 530,
+      "cost": 13600,
+      "priority": 4,
+      "staff": 5,
+      "allowedSlots": [
+        "12:00",
+        "13:30",
+        "15:00"
+      ]
+    },
+    {
+      "id": "E15",
+      "name": "Sketch jam",
+      "slot": "12:00",
+      "venue": "R6",
+      "attendance": 236,
+      "cost": 9500,
+      "priority": 3,
+      "staff": 3,
+      "allowedSlots": [
+        "12:00",
+        "13:30",
+        "15:00"
+      ]
+    },
+    {
+      "id": "E16",
+      "name": "Indie showcase",
+      "slot": "13:30",
+      "venue": "R2",
+      "attendance": 740,
+      "cost": 17200,
+      "priority": 5,
+      "staff": 6,
+      "allowedSlots": [
+        "13:30"
+      ]
+    },
+    {
+      "id": "E17",
+      "name": "Music workshop",
+      "slot": "13:30",
+      "venue": "R5",
+      "attendance": 200,
+      "cost": 12400,
+      "priority": 4,
+      "staff": 3,
+      "allowedSlots": [
+        "13:30",
+        "15:00",
+        "16:30"
+      ]
+    },
+    {
+      "id": "E18",
+      "name": "Folk tales",
+      "slot": "13:30",
+      "venue": "R8",
+      "attendance": 135,
+      "cost": 7200,
+      "priority": 3,
+      "staff": 2,
+      "allowedSlots": [
+        "13:30",
+        "15:00",
+        "16:30"
+      ]
+    },
+    {
+      "id": "E19",
+      "name": "Debate final",
+      "slot": "13:30",
+      "venue": "R4",
+      "attendance": 375,
+      "cost": 13000,
+      "priority": 4,
+      "staff": 4,
+      "allowedSlots": [
+        "13:30",
+        "15:00",
+        "16:30"
+      ]
+    },
+    {
+      "id": "E20",
+      "name": "Lens lab",
+      "slot": "13:30",
+      "venue": "R10",
+      "attendance": 77,
+      "cost": 6400,
+      "priority": 2,
+      "staff": 2,
+      "allowedSlots": [
+        "13:30",
+        "15:00",
+        "16:30"
+      ]
+    },
+    {
+      "id": "E21",
+      "name": "Band battle",
+      "slot": "15:00",
+      "venue": "R1",
+      "attendance": 1020,
+      "cost": 18600,
+      "priority": 5,
+      "staff": 8,
+      "allowedSlots": [
+        "15:00"
+      ]
+    },
+    {
+      "id": "E22",
+      "name": "Maker fair",
+      "slot": "15:00",
+      "venue": "R3",
+      "attendance": 480,
+      "cost": 15200,
+      "priority": 4,
+      "staff": 4,
+      "allowedSlots": [
+        "15:00",
+        "16:30"
+      ]
+    },
+    {
+      "id": "E23",
+      "name": "Improv",
+      "slot": "15:00",
+      "venue": "R5",
+      "attendance": 278,
+      "cost": 11500,
+      "priority": 3,
+      "staff": 3,
+      "allowedSlots": [
+        "15:00",
+        "16:30"
+      ]
+    },
+    {
+      "id": "E24",
+      "name": "Zine exchange",
+      "slot": "15:00",
+      "venue": "R9",
+      "attendance": 93,
+      "cost": 6400,
+      "priority": 1,
+      "staff": 2,
+      "allowedSlots": [
+        "15:00",
+        "16:30"
+      ]
+    },
+    {
+      "id": "E25",
+      "name": "Fireside chat",
+      "slot": "15:00",
+      "venue": "R6",
+      "attendance": 225,
+      "cost": 11300,
+      "priority": 3,
+      "staff": 3,
+      "allowedSlots": [
+        "15:00",
+        "16:30"
+      ]
+    },
+    {
+      "id": "E26",
+      "name": "Closing concert",
+      "slot": "16:30",
+      "venue": "R1",
+      "attendance": 1380,
+      "cost": 19000,
+      "priority": 5,
+      "staff": 10,
+      "allowedSlots": [
+        "16:30"
+      ]
+    },
+    {
+      "id": "E27",
+      "name": "Awards",
+      "slot": "16:30",
+      "venue": "R3",
+      "attendance": 550,
+      "cost": 14100,
+      "priority": 5,
+      "staff": 5,
+      "allowedSlots": [
+        "16:30"
+      ]
+    },
+    {
+      "id": "E28",
+      "name": "Open mic",
+      "slot": "16:30",
+      "venue": "R5",
+      "attendance": 270,
+      "cost": 11500,
+      "priority": 3,
+      "staff": 3,
+      "allowedSlots": [
+        "16:30"
+      ]
+    },
+    {
+      "id": "E29",
+      "name": "Chess final",
+      "slot": "16:30",
+      "venue": "R8",
+      "attendance": 126,
+      "cost": 8000,
+      "priority": 2,
+      "staff": 2,
+      "allowedSlots": [
+        "16:30"
+      ]
+    },
+    {
+      "id": "E30",
+      "name": "Light show",
+      "slot": "16:30",
+      "venue": "R2",
+      "attendance": 760,
+      "cost": 17100,
+      "priority": 4,
+      "staff": 6,
+      "allowedSlots": [
+        "16:30"
+      ]
+    }
+  ],
+  "updates": [
+    {
+      "type": "speaker_cancel",
+      "speaker": "Guest A",
+      "afterSlot": "09:00",
+      "label": "Keynote withdrawn"
+    },
+    {
+      "type": "close_venues",
+      "venues": [
+        "R5",
+        "R6"
+      ],
+      "afterSlot": "10:30",
+      "label": "Two rooms closed"
+    },
+    {
+      "type": "budget_cut",
+      "percent": 30,
+      "afterSlot": "12:00",
+      "label": "Sponsor withdraws"
+    }
+  ]
+}

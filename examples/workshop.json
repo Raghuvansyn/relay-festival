@@ -1,0 +1,61 @@
+{
+  "name": "Workshop rescue",
+  "budget": 500000,
+  "attendees": 5000,
+  "slots": [
+    "11:00",
+    "14:00"
+  ],
+  "venues": [
+    {
+      "id": "A",
+      "name": "Original hall",
+      "capacity": 250,
+      "cost": 15000
+    },
+    {
+      "id": "B",
+      "name": "Small lab",
+      "capacity": 120,
+      "cost": 1000
+    },
+    {
+      "id": "C",
+      "name": "Backup hall",
+      "capacity": 220,
+      "cost": 20000
+    }
+  ],
+  "volunteers": [
+    {
+      "id": "V1"
+    },
+    {
+      "id": "V2"
+    }
+  ],
+  "events": [
+    {
+      "id": "W",
+      "name": "Music workshop",
+      "attendance": 200,
+      "staff": 2,
+      "slot": "11:00",
+      "venue": "A",
+      "priority": 5,
+      "cost": 300000
+    }
+  ],
+  "updates": [
+    {
+      "type": "budget_cut",
+      "label": "Budget falls 30%",
+      "percent": 30
+    },
+    {
+      "type": "close_venue",
+      "venue": "A",
+      "label": "Hall A closes"
+    }
+  ]
+}
