@@ -5,7 +5,7 @@
 **Klymb Vibe Code Hackathon 2026 · Problem 3, The Crisis Manager**
 The question Relay answers is how much of a festival can still go ahead after rooms, speakers and funding disappear. It returns a schedule with named volunteer IDs, a reconciled budget and a separate change log after every disruption.
 
-**Deployed revision** — [v1.0.0](https://github.com/Raghuvansyn/relay-festival/commit/v1.0.0). GitHub Pages serves the checked-in `docs/` directory from that revision. The UI and solver run in the browser, including offline after saving the HTML file. No sign-in, analytics, API keys or paid services.
+**Deployed revision** — [v1.0.1](https://github.com/Raghuvansyn/relay-festival/commit/v1.0.1). GitHub Pages serves the checked-in `docs/` directory from that revision. The UI and solver run in the browser, including offline after saving the HTML file. No sign-in, analytics, API keys or paid services.
 
 ## Try it in one minute
 

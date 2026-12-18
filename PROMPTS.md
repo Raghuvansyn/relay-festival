@@ -26,3 +26,7 @@ Codex read the current official Vibe Code problem statements and score breakdown
 Run `npm ci --ignore-scripts`, `npm run build` and `npm test`. The small-case comparator uses 250 deterministic seeds. The full-size stress run uses 40 generated scenarios with six plans each. The browser review covered protection and undo, a room closure, crew availability, a malformed case, a valid replacement and the cost calculation. All results are on fictional examples. No official test-set result or prize prediction is claimed.
 
 Codex generated and revised the application, test scripts and documentation. HiGHS and its JavaScript bindings supply the existing optimization engine. Node.js, npm, Git, GitHub Pages and Prettier were development or hosting tools. No prior festival application, private event data or runtime AI service was used.
+
+## Public demo review
+
+A live check at ₹3,75,000 brought the band back, kept 28 sessions and preserved 14 completed ones. It exposed a singular/plural error and an update summary that showed moves and cancellations while omitting restorations. Version 1.0.1 reports the restoration, labels the cost change and adds that exact replan to the automated suite.

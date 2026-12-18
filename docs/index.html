@@ -1154,7 +1154,11 @@ function render() {
     ],
     [
       'This update',
-      `${r.impact.moves}<span> moved</span> &nbsp;${r.impact.cancellations}<span> out</span>`,
+      r.changes.some((c) => c.type === 'restored')
+        ? `${r.changes.filter((c) => c.type === 'restored').length}<span> back</span> &nbsp;${r.impact.cancellations}<span> out</span>`
+        : r.changes.length && r.changes.every((c) => c.type === 'restaffed')
+          ? `${r.changes.length}<span> restaffed</span>`
+          : `${r.impact.moves}<span> moved</span> &nbsp;${r.impact.cancellations}<span> out</span>`,
       step === 0
         ? 'Compared with requested slots'
         : `${r.impact.spendDelta > 0 ? '+' : ''}${money(r.impact.spendDelta)} change in spend`,
@@ -1186,24 +1190,24 @@ function render() {
     ]
       .map(
         ([id, label]) =>
-          `<button data-action="tab" data-tab="${id}" class="tab ${tab === id ? 'on' : ''}" aria-pressed="${tab === id}">${label}${id === 'events' ? `<span>${n}</span>` : ''}</button>`
+          `<button data-action="tab" aria-label="${label}" data-tab="${id}" class="tab ${tab === id ? 'on' : ''}" aria-pressed="${tab === id}">${label}${id === 'events' ? `<span>${n}</span>` : ''}</button>`
       )
       .join('')}</div>
     <div id="view">${tab === 'schedule' ? grid(r) : tab === 'crew' ? crew(r) : eventList()}</div></section>
     <aside class="rail"><div class="sectionhead"><h2>Change log</h2><span class="mono">Step ${String(step).padStart(2, '0')}</span></div>
-    <div class="summary"><strong>${esc(r.label)}</strong><div class="sub">${r.afterSlot ? 'After ' + esc(r.afterSlot) + ' · ' : ''}${r.completed} completed · ${r.changes.length} changes</div></div>
+    <div class="summary"><strong>${esc(r.label)}</strong><div class="sub">${r.afterSlot ? 'After ' + esc(r.afterSlot) + ' · ' : ''}${r.completed} completed · ${noun(r.changes.length, 'change')}</div></div>
     ${
       r.changes
         .map(
           (
             c
           ) => `<button ${act('event', eventIndex(c.eventId))} class="entry"><div class="row"><span class="tag ${c.type === 'cancelled' ? 'lost' : 'moved'}">${esc(c.type)}</span><small>${esc(c.eventId)}</small></div>
-      <strong>${esc(r.schedule[eventIndex(c.eventId)].name)} ↗</strong><p>${esc(c.reason)}</p>${c.type === 'moved' ? `<div class="sub">${esc(roomName(c.from.venue) || 'Open')} → ${esc(roomName(c.to.venue))} · ${esc(c.to.slot)}</div>` : ''}</button>`
+      <strong>${esc(r.schedule[eventIndex(c.eventId)].name)} ↗</strong><p>${esc(c.reason)}</p>${c.type === 'moved' ? `<div class="sub">${esc(roomName(c.from.venue) || 'Open')} ${esc(c.from.slot)} → ${esc(roomName(c.to.venue))} ${esc(c.to.slot)}</div>` : ''}${step && c.costDelta ? `<div class="sub">${money(Math.abs(c.costDelta))} ${c.costDelta > 0 ? 'added' : 'released'}</div>` : ''}</button>`
         )
         .join('') || '<p class="note">No venue, slot or crew changes were needed.</p>'
     }
     ${boundNote(r)}
-    <div class="note">${latest ? 'Select a previous step to review the decisions.' : 'You are viewing an earlier plan. New incidents branch from this step.'}<br><br>${r.nextEvent.cause === 'budget' && r.audit.passed ? '' : btn('audit', 'View checks ↗', 'soft')}</div></aside></div>`;
+    <div class="note">${!step && latest ? 'Add an incident to test a new plan.' : latest ? 'Select a previous step to review the decisions.' : 'You are viewing an earlier plan. New incidents branch from this step.'}<br><br>${r.nextEvent.cause === 'budget' && r.audit.passed ? '' : btn('audit', 'View checks ↗', 'soft')}</div></aside></div>`;
   const timeline = $('.timeline'),
     selected = $('.step.active');
   if (selected)

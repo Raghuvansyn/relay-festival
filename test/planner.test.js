@@ -251,3 +251,16 @@ test('independent lower bound proves 28 events would be out of reach', () => {
   assert.equal(b.cheapest.length + r.completed, b.target);
   assert.equal(r.committed + b.cheapest.reduce((n, c) => n + c.cost, 0), b.minimum);
 });
+
+test('live review replay: restored funding returns the band without changing completed work', () => {
+  const x = structuredClone(demo);
+  x.updates.push({ type: 'set_budget', budget: 375000 });
+  const r = end(x);
+  assert.equal(r.retained, 28);
+  assert.equal(r.completed, 14);
+  assert.equal(r.totalSpend, 373750);
+  assert.deepEqual(
+    r.changes.map((c) => [c.eventId, c.type, c.costDelta]),
+    [['E21', 'restored', 24000]]
+  );
+});
