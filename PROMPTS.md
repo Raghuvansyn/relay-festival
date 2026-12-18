@@ -30,3 +30,12 @@ Codex generated and revised the application, test scripts and documentation. HiG
 ## Public demo review
 
 A live check at ₹3,75,000 brought the band back, kept 28 sessions and preserved 14 completed ones. It exposed a singular/plural error and an update summary that showed moves and cancellations while omitting restorations. Version 1.0.1 reports the restoration, labels the cost change and adds that exact replan to the automated suite.
+
+## Pre-submission review · v1.0.2
+
+The participant asked for a fresh evaluation of the tests and the reason for selecting this problem. The initial 25 tests passed in a clean clone. I then exercised a solver deadline of 0.00001 seconds on the main example. All four steps had returned empty schedules despite having feasible assignments. This exposed a gap that ordinary feasibility checks alone cannot detect.
+
+- Codex added a fallback that checks five ordering strategies against any valid solver assignment. It rejects fractional results. The forced timeout now keeps 27 events with priority 87. The normal result keeps 27 with priority 88. The UI identifies a time limit instead of claiming optimality.
+- Codex ran another exhaustive comparison with individual crews, overlapping blocks, competing speakers and evolving restrictions. The planner matched all 500 local stage optima for count and priority. This comparison holds past decisions fixed and makes no claims about decisions made with advance knowledge of future disruptions.
+- A reduced budget followed by a speaker withdrawal and funding recovery showed that an unchanged cancellation could display an old explanation. The current reason now follows the latest constraints. The older change log remains intact.
+- Adding an incident now rechecks the displayed history and solves only the new step. The checker also rejects incorrect change types, impact figures and spending deltas. Advancing the main example to the end of the day records 27 completed events at the same total spend.

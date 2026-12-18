@@ -96,7 +96,7 @@ function compute(raw, mode = 'custom', remember = false) {
       finish();
       render();
     };
-    worker.postMessage(raw);
+    worker.postMessage({ raw, prefix: remember ? answer.snapshots.slice(0, step + 1) : undefined });
   } catch (err) {
     finish();
     message(err.message);
@@ -158,7 +158,7 @@ function render() {
       )
       .join('')}</nav>
     ${!verified ? `<div class="alert warn">${esc(r.audit.violations.join(' · '))}. The current schedule needs review.</div>` : ''}
-    ${r.solverStatus !== 'Optimal' && verified ? '<div class="alert warn">Time limit reached. This schedule passed checks, but a better one may exist.</div>' : ''}
+    ${r.solverStatus !== 'Optimal' && verified ? `<div class="alert warn">Time limit reached. ${r.planSource === 'fallback' ? 'The backup planner supplied this schedule.' : 'The solver returned a partial result.'} It passed the checks. A better schedule may exist.</div>` : ''}
     ${r.protection ? `<div class="alert hint">${esc(r.protection.eventId)} ${r.protection.achieved ? 'protected' : 'could not be protected'}. ${r.impact.retainedDelta} net change in events kept.</div>` : ''}
     <section class="metrics">${facts.map(([label, v, note]) => `<div class="metric"><div class="label">${label}</div><div class="val">${v}</div><p>${note}</p></div>`).join('')}</section>
     <div class="workspace"><section class="board"><div class="tabs">${[
@@ -283,7 +283,7 @@ function detail(i) {
   modal(
     a.name,
     `<h3>${esc(a.eventId)} · ${esc(a.status.replace('_', ' '))}</h3>
-    ${change ? `<p class="hint">${esc(change.reason)}</p>` : ''}
+    ${a.reason || change ? `<p class="hint">${esc(a.reason || change.reason)}</p>` : ''}
     ${facts([
       ['Requested', `${e.slot} · ${roomName(e.venue) || 'Any room'}`],
       ['Assigned', a.slot ? `${a.slots.join(' / ')} · ${v.name}` : 'None'],

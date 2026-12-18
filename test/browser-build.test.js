@@ -30,13 +30,21 @@ test('offline release worker agrees with the Node engine and can reopen an expor
   const h = await require('highs')();
   for (const file of ['workshop', 'festival']) {
     const packet = JSON.parse(fs.readFileSync('docs/examples/' + file + '.json'));
-    await runtime.self.onmessage({ data: packet });
+    await runtime.self.onmessage({ data: { raw: packet } });
     const first = result.pop();
     assert.ok(first.value, first.error);
     assert.deepEqual(first.value, run(packet, h));
-    await runtime.self.onmessage({ data: first.input });
+    await runtime.self.onmessage({ data: { raw: first.input } });
     assert.deepEqual(result.pop().value, first.value);
   }
-  await runtime.self.onmessage({ data: {} });
+  const demo = require('../examples/festival.json');
+  const original = run(demo, h);
+  const branch = structuredClone(demo);
+  branch.updates.push({ type: 'advance', afterSlot: '16:30' });
+  await runtime.self.onmessage({ data: { raw: branch, prefix: original.snapshots } });
+  const extended = result.pop().value;
+  assert.deepEqual(extended.snapshots.slice(0, 4), original.snapshots);
+  assert.equal(extended.snapshots.at(-1).completed, 27);
+  await runtime.self.onmessage({ data: { raw: {} } });
   assert.match(result.pop().error, /budget/);
 });

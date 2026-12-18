@@ -5,7 +5,7 @@
 **Klymb Vibe Code Hackathon 2026 · Problem 3, The Crisis Manager**
 The question Relay answers is how much of a festival can still go ahead after rooms, speakers and funding disappear. It returns a schedule with named volunteer IDs, a reconciled budget and a separate change log after every disruption.
 
-**Deployed revision** — [v1.0.1](https://github.com/Raghuvansyn/relay-festival/commit/v1.0.1). GitHub Pages serves the checked-in `docs/` directory from that revision. The UI and solver run in the browser, including offline after saving the HTML file. No sign-in, analytics, API keys or paid services.
+**Deployed revision** — [v1.0.2](https://github.com/Raghuvansyn/relay-festival/commit/v1.0.2). GitHub Pages serves the checked-in `docs/` directory from that revision. The UI and solver run in the browser, including offline after saving the HTML file. No sign-in, analytics, API keys or paid services.
 
 ## Try it in one minute
 
@@ -24,7 +24,7 @@ The question Relay answers is how much of a festival can still go ahead after ro
 | Two rooms closed | 29 | 9 | ₹3,94,450 | ₹1,05,550 |
 | Sponsor withdraws | 27 | 14 | ₹3,49,750 | ₹250 |
 
-**Why 27?** The 14 committed sessions cost ₹1,66,700. The 14 cheapest remaining sessions need at least ₹2,02,150 more, even if they could share rooms and ignore shift limits. That relaxed lower bound rules out 28. The feasible 27-event assignment proves the maximum for this case.
+**Why 27?** The 14 committed sessions cost ₹1,66,700. The 14 cheapest remaining sessions need at least ₹2,02,150 more, even if they could share rooms and ignore shift limits. That relaxed lower bound rules out 28. The feasible 27-event assignment proves the maximum for this case. To see the final tally, use **Add incident → Advance time**, choose **After 16:30**, and replan. The same 27 events are now complete, with ₹250 left.
 
 ## Run locally
 
@@ -75,7 +75,7 @@ An event may start in any allowed block and must fit entirely in consecutive blo
 
 `snapshots[0]` is the initial plan. Every later element reflects exactly one more update. Each includes the following.
 
-- `schedule[]` has every event ID, status, start and occupied slots, venue ID, staffing IDs, attendance, cost and lock flag. Cancelled rows have empty assignments and zero cost.
+- `schedule[]` has every event ID, status, start and occupied slots, venue ID, staffing IDs, attendance, cost and lock flag. Cancelled rows include a current reason, empty assignments and zero cost.
 - `retained` counts completed, in-progress and scheduled events. `completed` counts only sessions that ended. `committed` includes all started sessions.
 - `totalSpend`, `budget` and `remainingFunds` reconcile. `shifts[]` includes the unassigned IDs on duty in each block.
 - `changes[]` records before and after locations, cost differences and reasons. `impact` summarizes net changes. Initial placement changes compare against preferences, with no prior charges.
@@ -91,11 +91,13 @@ The objective maximizes retained count, then retained priority. The final tie-br
 
 A cut below already committed spend is impossible to satisfy. Relay suspends new spending and flags the shortfall. A room closure, cancellation or absence that interrupts a running multi-block session requires splitting that session first. The model assumes fixed headcounts, interchangeable volunteers, no travel time, no partial credit and no nonrefundable charges for cancelled future events. Each requested block must cover any setup time.
 
-The normal limits are 80 events, 25 venues, 20 blocks, 200 volunteers, 20 updates and 18,000 binary variables. Node accepts 512 KiB of JSON. The time budget per solve is at most 2.5 seconds, reduced for long replays. A time-limited result must still pass the checker and is labeled separately. Optimality applies only to the modeled objective.
+The normal limits are 80 events, 25 venues, 20 blocks, 200 volunteers, 20 updates and 18,000 binary variables. Node accepts 512 KiB of JSON. The time budget per solve is at most 2.5 seconds, reduced for long replays. On a time limit, the [backup planner](lib/recovery.js) tries five placement orders and compares verified candidates with the solver’s best feasible assignment. A time-limited result must still pass the checker and is labeled separately. The field `planSource` identifies solver, fallback or fixed decisions. Adding incidents in the browser preserves the displayed history. Importing a saved input recalculates the entire timeline, so a time-limited result may vary. Optimality applies only to the modeled objective.
 
 ## Evidence and disclosure
 
 - [Exhaustive comparison](test/oracle.test.js) enumerated 25,252 feasible schedules across 250 seeded single-block cases. Relay matched every best count and priority total. It retained 624 events against 562 for a first-feasible input-order baseline, winning on count in 61 cases.
+- [A second exhaustive comparison](test/replay-oracle.test.js) enumerated 156,466 feasible schedules and named crews for 100 small multi-block scenarios. It matched event count and priority at all 500 stages, including speaker loss, room closure, staff absence and a funding cut. Each comparison fixes past events to the prior plan.
+- [Recovery tests](test/review.test.js) cover missing or fractional solver results, timeouts, changing cancellation reasons, continuity across interactive updates, the end-of-day tally and tampered change records.
 - [Stress tests](test/stress.test.js) replayed 40 variations of the 30-event festival across 240 snapshots. They check closures, staff absences, ledger deltas and locked history.
 - [Boundary tests](test/planner.test.js) include one-rupee and one-seat differences, overlapping presenters, missing crew, corrupted records and replay. [HTTP](test/http.test.js) and [offline worker](test/browser-build.test.js) tests cover the delivery paths.
 - These are local synthetic results. Klymb’s qualifying cases and fresh live cases were unavailable.

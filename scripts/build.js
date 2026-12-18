@@ -4,7 +4,7 @@ const fs = require('node:fs');
 const read = (f) => fs.readFileSync(f, 'utf8');
 const wasm = fs.readFileSync(require.resolve('highs/runtime')).toString('base64');
 let worker = read(require.resolve('highs')) + '\nconst exportsByName=Object.create(null);\n';
-for (const id of ['input', 'solve', 'bound', 'audit', 'engine']) {
+for (const id of ['input', 'recovery', 'solve', 'bound', 'audit', 'engine']) {
   worker +=
     'exportsByName["./' +
     id +
@@ -17,7 +17,7 @@ worker +=
   wasm +
   '"),c=>c.charCodeAt(0));\n' +
   'const loaded=WebAssembly.compile(bytes).then(mod=>Module({instantiateWasm(imports,done){done(new WebAssembly.Instance(mod,imports),mod)}}));\n' +
-  'self.onmessage=async({data})=>{try{const input=exportsByName["./input"].normalize(data);if(data.caseId!=null||data.case_id!=null)input.caseId=data.caseId??data.case_id;self.postMessage({input,value:exportsByName["./engine"].run(data,await loaded)})}catch(error){self.postMessage({error:error.message})}};';
+  'self.onmessage=async({data:{raw:data,prefix}})=>{try{const input=exportsByName["./input"].normalize(data);if(data.caseId!=null||data.case_id!=null)input.caseId=data.caseId??data.case_id;self.postMessage({input,value:exportsByName["./engine"].run(data,await loaded,{prefix})})}catch(error){self.postMessage({error:error.message})}};';
 const serialized = (o) => JSON.stringify(o).replaceAll('<', '\\u003c');
 const fixtures = ['festival', 'workshop'].map((k) => JSON.parse(read('examples/' + k + '.json')));
 const html = read('public/index.html')
