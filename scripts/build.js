@@ -19,7 +19,9 @@ worker +=
   'const loaded=WebAssembly.compile(bytes).then(mod=>Module({instantiateWasm(imports,done){done(new WebAssembly.Instance(mod,imports),mod)}}));\n' +
   'self.onmessage=async({data:{raw:data,prefix}})=>{try{const input=exportsByName["./input"].normalize(data);if(data.caseId!=null||data.case_id!=null)input.caseId=data.caseId??data.case_id;self.postMessage({input,value:exportsByName["./engine"].run(data,await loaded,{prefix})})}catch(error){self.postMessage({error:error.message})}};';
 const serialized = (o) => JSON.stringify(o).replaceAll('<', '\\u003c');
-const fixtures = ['festival', 'workshop'].map((k) => JSON.parse(read('examples/' + k + '.json')));
+const fixtures = ['festival', 'workshop', 'sapphire', 'guest', 'flexible'].map((k) =>
+  JSON.parse(read('examples/' + k + '.json'))
+);
 const html = read('public/index.html')
   .replace('/*STYLE*/', () => read('public/style.css'))
   .replace('/*WORKER*/', () => serialized(worker))

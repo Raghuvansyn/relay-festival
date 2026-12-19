@@ -28,8 +28,9 @@ test('offline release worker agrees with the Node engine and can reopen an expor
   };
   vm.runInNewContext(src, runtime);
   const h = await require('highs')();
-  for (const file of ['workshop', 'festival']) {
+  for (const file of ['workshop', 'festival', 'sapphire', 'guest', 'flexible']) {
     const packet = JSON.parse(fs.readFileSync('docs/examples/' + file + '.json'));
+    assert.deepEqual(packet, require('../examples/' + file + '.json'));
     await runtime.self.onmessage({ data: { raw: packet } });
     const first = result.pop();
     assert.ok(first.value, first.error);

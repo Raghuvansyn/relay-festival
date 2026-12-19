@@ -1,0 +1,66 @@
+{
+  "name": "Guest series",
+  "budget": 50000,
+  "attendees": 600,
+  "slots": [
+    "10:00",
+    "11:00",
+    "12:00"
+  ],
+  "venues": [
+    {
+      "id": "Hall",
+      "capacity": 220
+    }
+  ],
+  "volunteers": [
+    {
+      "id": "Alex"
+    }
+  ],
+  "events": [
+    {
+      "id": "T1",
+      "name": "Guest talk 1",
+      "speaker": "Maya",
+      "slot": "10:00",
+      "allowedSlots": [
+        "10:00"
+      ],
+      "staff": 1,
+      "attendance": 200,
+      "cost": 5000
+    },
+    {
+      "id": "T2",
+      "name": "Guest talk 2",
+      "speaker": "Maya",
+      "slot": "11:00",
+      "allowedSlots": [
+        "11:00"
+      ],
+      "staff": 1,
+      "attendance": 200,
+      "cost": 5000
+    },
+    {
+      "id": "T3",
+      "name": "Guest talk 3",
+      "speaker": "Maya",
+      "slot": "12:00",
+      "allowedSlots": [
+        "12:00"
+      ],
+      "staff": 1,
+      "attendance": 200,
+      "cost": 5000
+    }
+  ],
+  "updates": [
+    {
+      "type": "advance",
+      "afterSlot": "10:00",
+      "label": "First talk ends"
+    }
+  ]
+}

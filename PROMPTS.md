@@ -39,3 +39,16 @@ The participant asked for a fresh evaluation of the tests and the reason for sel
 - Codex ran another exhaustive comparison with individual crews, overlapping blocks, competing speakers and evolving restrictions. The planner matched all 500 local stage optima for count and priority. This comparison holds past decisions fixed and makes no claims about decisions made with advance knowledge of future disruptions.
 - A reduced budget followed by a speaker withdrawal and funding recovery showed that an unchanged cancellation could display an old explanation. The current reason now follows the latest constraints. The older change log remains intact.
 - Adding an incident now rechecks the displayed history and solves only the new step. The checker also rejects incorrect change types, impact figures and spending deltas. Advancing the main example to the end of the day records 27 completed events at the same total spend.
+
+## Review and retest · v1.1.0
+
+The participant challenged whether the live product could handle unfamiliar cases. They requested an independent analysis before implementation, then chose five findings for revision. Codex tested the following fictional cases against the previous version and kept them as editable examples. The earlier 34 passing tests had missed all three issues.
+
+| Observation | Decision and verification |
+|---|---|
+| In Sapphire, 26 of 30 events finished after the speaker withdrawal, two hall closures and the funding cut. Changing the preferred rooms gave a feasible 29-event alternative under the original constraints. | Measure charges against the funds per pending event. Preserve event count and priority ahead of cost. The new opening locked ₹36,000 less across the first two blocks. All 29 eligible events finished for ₹3,45,000. The test also solves the opening without any future updates. |
+| A feasible 30-event day with two-block sessions generated 19,800 variables and the old version stopped. Restricting the start times showed all 30 could fit. | Group identical remaining shifts, solve for counts, then assign and independently check real volunteer IDs. Flexible day now uses 3,300 room choices and 330 crew counts. All 30 events fit for ₹3,00,000. An 80-event regression also exercises the labeled backup path. |
+| In Guest series, the speaker control removed the second talk and left the third on the schedule. A speaker ID passed through JSON correctly withdrew both. | Separate the speaker and single-event actions. Verify both paths, including undo, an already finished talk and a speaker ID that matches another event ID. |
+| Trying a new timetable required manual JSON edits. The reasoning for the final cancellations appeared far below the opening screen. | Add five editable cases, an input guide and a decision summary above the timetable. The budget view separates locked costs, upcoming charges and shortfall. Check the seat boundary at 199 and 200 and compare the 27-event plan with the minimum for 28. |
+
+The revised suite has 42 tests. The browser worker replays all five examples. These figures refer to synthetic tests only. No official qualifying or fresh cases were available.

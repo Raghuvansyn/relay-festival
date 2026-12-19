@@ -1,0 +1,456 @@
+{
+  "name": "Flexible day",
+  "attendees": 5000,
+  "budget": 500000,
+  "slots": [
+    "09:00",
+    "10:00",
+    "11:00",
+    "12:00",
+    "13:00",
+    "14:00",
+    "15:00",
+    "16:00",
+    "17:00",
+    "18:00",
+    "19:00",
+    "20:00"
+  ],
+  "venues": [
+    {
+      "id": "H1",
+      "capacity": 250
+    },
+    {
+      "id": "H2",
+      "capacity": 250
+    },
+    {
+      "id": "H3",
+      "capacity": 250
+    },
+    {
+      "id": "H4",
+      "capacity": 250
+    },
+    {
+      "id": "H5",
+      "capacity": 250
+    },
+    {
+      "id": "H6",
+      "capacity": 250
+    },
+    {
+      "id": "H7",
+      "capacity": 250
+    },
+    {
+      "id": "H8",
+      "capacity": 250
+    },
+    {
+      "id": "H9",
+      "capacity": 250
+    },
+    {
+      "id": "H10",
+      "capacity": 250
+    }
+  ],
+  "volunteers": [
+    {
+      "id": "V1"
+    },
+    {
+      "id": "V2"
+    },
+    {
+      "id": "V3"
+    },
+    {
+      "id": "V4"
+    },
+    {
+      "id": "V5"
+    },
+    {
+      "id": "V6"
+    },
+    {
+      "id": "V7"
+    },
+    {
+      "id": "V8"
+    },
+    {
+      "id": "V9"
+    },
+    {
+      "id": "V10"
+    },
+    {
+      "id": "V11"
+    },
+    {
+      "id": "V12"
+    },
+    {
+      "id": "V13"
+    },
+    {
+      "id": "V14"
+    },
+    {
+      "id": "V15"
+    },
+    {
+      "id": "V16"
+    },
+    {
+      "id": "V17"
+    },
+    {
+      "id": "V18"
+    },
+    {
+      "id": "V19"
+    },
+    {
+      "id": "V20"
+    },
+    {
+      "id": "V21"
+    },
+    {
+      "id": "V22"
+    },
+    {
+      "id": "V23"
+    },
+    {
+      "id": "V24"
+    },
+    {
+      "id": "V25"
+    },
+    {
+      "id": "V26"
+    },
+    {
+      "id": "V27"
+    },
+    {
+      "id": "V28"
+    },
+    {
+      "id": "V29"
+    },
+    {
+      "id": "V30"
+    },
+    {
+      "id": "V31"
+    },
+    {
+      "id": "V32"
+    },
+    {
+      "id": "V33"
+    },
+    {
+      "id": "V34"
+    },
+    {
+      "id": "V35"
+    },
+    {
+      "id": "V36"
+    },
+    {
+      "id": "V37"
+    },
+    {
+      "id": "V38"
+    },
+    {
+      "id": "V39"
+    },
+    {
+      "id": "V40"
+    },
+    {
+      "id": "V41"
+    },
+    {
+      "id": "V42"
+    },
+    {
+      "id": "V43"
+    },
+    {
+      "id": "V44"
+    },
+    {
+      "id": "V45"
+    },
+    {
+      "id": "V46"
+    },
+    {
+      "id": "V47"
+    },
+    {
+      "id": "V48"
+    },
+    {
+      "id": "V49"
+    },
+    {
+      "id": "V50"
+    }
+  ],
+  "events": [
+    {
+      "id": "E1",
+      "attendance": 200,
+      "cost": 10000,
+      "staff": 3,
+      "duration": 2,
+      "slot": "09:00"
+    },
+    {
+      "id": "E2",
+      "attendance": 200,
+      "cost": 10000,
+      "staff": 3,
+      "duration": 2,
+      "slot": "09:00"
+    },
+    {
+      "id": "E3",
+      "attendance": 200,
+      "cost": 10000,
+      "staff": 3,
+      "duration": 2,
+      "slot": "09:00"
+    },
+    {
+      "id": "E4",
+      "attendance": 200,
+      "cost": 10000,
+      "staff": 3,
+      "duration": 2,
+      "slot": "09:00"
+    },
+    {
+      "id": "E5",
+      "attendance": 200,
+      "cost": 10000,
+      "staff": 3,
+      "duration": 2,
+      "slot": "09:00"
+    },
+    {
+      "id": "E6",
+      "attendance": 200,
+      "cost": 10000,
+      "staff": 3,
+      "duration": 2,
+      "slot": "11:00"
+    },
+    {
+      "id": "E7",
+      "attendance": 200,
+      "cost": 10000,
+      "staff": 3,
+      "duration": 2,
+      "slot": "11:00"
+    },
+    {
+      "id": "E8",
+      "attendance": 200,
+      "cost": 10000,
+      "staff": 3,
+      "duration": 2,
+      "slot": "11:00"
+    },
+    {
+      "id": "E9",
+      "attendance": 200,
+      "cost": 10000,
+      "staff": 3,
+      "duration": 2,
+      "slot": "11:00"
+    },
+    {
+      "id": "E10",
+      "attendance": 200,
+      "cost": 10000,
+      "staff": 3,
+      "duration": 2,
+      "slot": "11:00"
+    },
+    {
+      "id": "E11",
+      "attendance": 200,
+      "cost": 10000,
+      "staff": 3,
+      "duration": 2,
+      "slot": "13:00"
+    },
+    {
+      "id": "E12",
+      "attendance": 200,
+      "cost": 10000,
+      "staff": 3,
+      "duration": 2,
+      "slot": "13:00"
+    },
+    {
+      "id": "E13",
+      "attendance": 200,
+      "cost": 10000,
+      "staff": 3,
+      "duration": 2,
+      "slot": "13:00"
+    },
+    {
+      "id": "E14",
+      "attendance": 200,
+      "cost": 10000,
+      "staff": 3,
+      "duration": 2,
+      "slot": "13:00"
+    },
+    {
+      "id": "E15",
+      "attendance": 200,
+      "cost": 10000,
+      "staff": 3,
+      "duration": 2,
+      "slot": "13:00"
+    },
+    {
+      "id": "E16",
+      "attendance": 200,
+      "cost": 10000,
+      "staff": 3,
+      "duration": 2,
+      "slot": "15:00"
+    },
+    {
+      "id": "E17",
+      "attendance": 200,
+      "cost": 10000,
+      "staff": 3,
+      "duration": 2,
+      "slot": "15:00"
+    },
+    {
+      "id": "E18",
+      "attendance": 200,
+      "cost": 10000,
+      "staff": 3,
+      "duration": 2,
+      "slot": "15:00"
+    },
+    {
+      "id": "E19",
+      "attendance": 200,
+      "cost": 10000,
+      "staff": 3,
+      "duration": 2,
+      "slot": "15:00"
+    },
+    {
+      "id": "E20",
+      "attendance": 200,
+      "cost": 10000,
+      "staff": 3,
+      "duration": 2,
+      "slot": "15:00"
+    },
+    {
+      "id": "E21",
+      "attendance": 200,
+      "cost": 10000,
+      "staff": 3,
+      "duration": 2,
+      "slot": "17:00"
+    },
+    {
+      "id": "E22",
+      "attendance": 200,
+      "cost": 10000,
+      "staff": 3,
+      "duration": 2,
+      "slot": "17:00"
+    },
+    {
+      "id": "E23",
+      "attendance": 200,
+      "cost": 10000,
+      "staff": 3,
+      "duration": 2,
+      "slot": "17:00"
+    },
+    {
+      "id": "E24",
+      "attendance": 200,
+      "cost": 10000,
+      "staff": 3,
+      "duration": 2,
+      "slot": "17:00"
+    },
+    {
+      "id": "E25",
+      "attendance": 200,
+      "cost": 10000,
+      "staff": 3,
+      "duration": 2,
+      "slot": "17:00"
+    },
+    {
+      "id": "E26",
+      "attendance": 200,
+      "cost": 10000,
+      "staff": 3,
+      "duration": 2,
+      "slot": "19:00"
+    },
+    {
+      "id": "E27",
+      "attendance": 200,
+      "cost": 10000,
+      "staff": 3,
+      "duration": 2,
+      "slot": "19:00"
+    },
+    {
+      "id": "E28",
+      "attendance": 200,
+      "cost": 10000,
+      "staff": 3,
+      "duration": 2,
+      "slot": "19:00"
+    },
+    {
+      "id": "E29",
+      "attendance": 200,
+      "cost": 10000,
+      "staff": 3,
+      "duration": 2,
+      "slot": "19:00"
+    },
+    {
+      "id": "E30",
+      "attendance": 200,
+      "cost": 10000,
+      "staff": 3,
+      "duration": 2,
+      "slot": "19:00"
+    }
+  ],
+  "updates": []
+}
