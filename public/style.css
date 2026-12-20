@@ -227,15 +227,15 @@ h3 {
   color: var(--red);
 }
 .timeline {
-  display: flex;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(198px, 1fr));
   gap: 6px;
-  padding-bottom: 15px;
+  max-height: 248px;
+  margin-bottom: 15px;
   overflow: auto;
 }
 .step {
-  position: relative;
-  flex: 1;
-  min-width: 175px;
+  min-width: 0;
   padding: 13px 15px;
   border: 1px solid var(--rule);
   border-radius: 10px;
@@ -248,7 +248,9 @@ h3 {
   align-items: center;
 }
 .step .num {
+  flex: none;
   font: 600 11px var(--mono);
+  white-space: nowrap;
   background: #ecf0eb;
   padding: 5px;
   border-radius: 5px;
@@ -257,18 +259,24 @@ h3 {
   color: var(--ink);
   font-size: 14px;
   font-weight: 620;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
+  overflow-wrap: anywhere;
 }
 .step small {
   display: block;
+  overflow-wrap: anywhere;
   margin: 6px 0 0 33px;
   font-size: 12px;
   font-weight: 400;
 }
 .step:hover {
   border-color: var(--pine);
+}
+.step:focus-visible,
+.tab:focus-visible,
+.line:focus-visible,
+.entry:focus-visible,
+button.cell:focus-visible {
+  outline-offset: -3px;
 }
 .step.active {
   background: #133f39;
@@ -305,11 +313,20 @@ h3 {
   white-space: nowrap;
   margin: 3px 0;
 }
-.metric .val span {
+.metric .val span:not(.count-item) {
   font-size: 0.58em;
   color: var(--muted);
   font-weight: 500;
   letter-spacing: -0.03em;
+}
+.metric .counts {
+  display: flex;
+  gap: 0 0.4em;
+  flex-wrap: wrap;
+}
+.metric .counts:has(.count-item:nth-child(3)) {
+  font-size: clamp(20px, 1.9vw, 27px);
+  line-height: 1.25;
 }
 .metric .label,
 .metric p {
@@ -348,6 +365,10 @@ h3 {
   border: 1px solid var(--rule);
   overflow: hidden;
   min-width: 0;
+  scroll-margin-top: 12px;
+}
+.jump {
+  display: none;
 }
 .tabs {
   gap: 18px;
@@ -402,12 +423,14 @@ h3 {
 .scroll {
   overflow: auto;
   max-width: 100%;
+  --room-width: 125px;
+  scroll-padding-left: calc(var(--room-width) + 4px);
 }
 .grid {
   display: grid;
-  grid-template-columns: 125px repeat(var(--n), minmax(105px, 1fr));
+  grid-template-columns: var(--room-width) repeat(var(--n), minmax(105px, 1fr));
   width: 100%;
-  min-width: max(100%, calc(125px + 105px * var(--n)));
+  min-width: calc(32px + var(--room-width) + 109px * var(--n));
   padding: 0 16px 16px;
   gap: 4px;
 }
@@ -440,8 +463,21 @@ h3 {
   overflow-wrap: anywhere;
 }
 .cell small {
-  font-size: 11px;
+  font-size: 10.5px;
   font-weight: 450;
+}
+.session {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  align-self: start;
+  max-width: 100%;
+}
+/* Keep one readable label in view while a long session scrolls behind the venue column. */
+.session.spanning {
+  position: sticky;
+  left: calc(var(--room-width) + 12px);
+  max-width: min(100%, 50vw);
 }
 .room {
   background: white;
@@ -575,7 +611,7 @@ textarea {
 }
 .line {
   display: grid;
-  grid-template-columns: 1.7fr 1.1fr 0.85fr 0.85fr;
+  grid-template-columns: 1.7fr 1.1fr minmax(95px, 0.85fr) minmax(86px, 0.85fr);
   gap: 10px;
   width: 100%;
   align-items: center;
@@ -583,7 +619,6 @@ textarea {
   padding: 13px 20px;
   border-top: 1px solid var(--rule);
   font-weight: 500;
-  min-width: 580px;
 }
 .line small {
   display: block;
@@ -747,6 +782,40 @@ dd {
   .workspace {
     grid-template-columns: 100%;
   }
+  .timeline {
+    grid-template-columns: repeat(auto-fit, minmax(168px, 1fr));
+  }
+  .step {
+    padding: 11px 10px;
+  }
+  .step .topline {
+    gap: 6px;
+  }
+  .step small {
+    margin-left: 0;
+  }
+  .jump {
+    display: inline-block;
+  }
+  .tabs .jump {
+    margin-left: auto;
+    align-self: center;
+    padding: 9px;
+    border: 0;
+    border-radius: 6px;
+    background: #f1f6f0;
+    color: var(--pine);
+    white-space: nowrap;
+  }
+  .tabs .jump::after {
+    content: ' ↓' / '';
+  }
+  .rail .jump {
+    margin: 0 20px 14px;
+  }
+  .rail .jump::after {
+    content: ' ↑' / '';
+  }
   .rail .entry {
     padding: 15px 20px;
   }
@@ -770,7 +839,6 @@ dd {
     width: 27px;
   }
   .descriptor,
-  .ghost,
   .legend em {
     display: none;
   }
@@ -779,6 +847,7 @@ dd {
   }
   .outline,
   .solid,
+  .ghost,
   .btn {
     padding: 10px 12px;
     font-size: 13px;
@@ -799,12 +868,25 @@ dd {
   }
   .sub {
     font-size: 13px;
-  }
-  .step {
-    min-width: 171px;
+    line-height: 1.6;
   }
   .timeline {
-    padding-bottom: 10px;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    max-height: 230px;
+    margin-bottom: 10px;
+  }
+  .step {
+    padding: 10px 9px;
+  }
+  .step .num {
+    font-size: 10px;
+    padding: 3px;
+  }
+  .step strong {
+    font-size: 13px;
+  }
+  .step small {
+    font-size: 11px;
   }
   .metrics {
     grid-template-columns: 1fr 1fr;
@@ -823,13 +905,16 @@ dd {
   .metric .val {
     font-size: 24px;
   }
+  .metric .val span:not(.count-item) {
+    font-size: max(11px, 0.53em);
+  }
   .metric .label,
   .metric p {
     font-size: 12px;
   }
   .tabs {
-    gap: 15px;
-    padding: 0 14px;
+    gap: clamp(8px, 3vw, 16px);
+    padding: 0 12px;
     min-height: 52px;
   }
   .tab {
@@ -843,9 +928,14 @@ dd {
     padding: 12px 14px;
     font-size: 11px;
   }
+  .scroll {
+    --room-width: 97px;
+  }
   .grid {
+    width: max-content;
     padding-left: 8px;
-    grid-template-columns: 97px repeat(var(--n), 112px);
+    padding-right: 10px;
+    grid-template-columns: var(--room-width) repeat(var(--n), 112px);
     min-width: 100%;
   }
   .room b {
@@ -859,12 +949,17 @@ dd {
   }
   .toolbar {
     padding: 12px;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
   }
   .toolbar input {
-    width: 58%;
+    width: 100%;
   }
   .rail .summary {
     padding: 0 16px 13px;
+  }
+  .rail .jump {
+    margin-left: 16px;
   }
   .entry {
     padding: 13px 16px;
@@ -875,8 +970,40 @@ dd {
   .dialogbody {
     padding: 0 16px 19px;
   }
-  .wrap {
-    width: 94%;
+}
+@media (max-width: 640px) {
+  .line {
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: 8px 12px;
+    padding: 13px 14px;
+  }
+  .line .tag {
+    grid-area: 1 / 2;
+    justify-self: end;
+  }
+  .line > span:nth-child(3) {
+    grid-area: 2 / 2;
+    text-align: right;
+  }
+}
+@media (max-width: 445px) {
+  .ghost {
+    display: grid;
+    place-content: center;
+    width: 35px;
+    height: 38px;
+    font-size: 0;
+    padding: 0;
+  }
+  .ghost::before {
+    content: '?';
+    display: grid;
+    place-content: center;
+    width: 20px;
+    height: 20px;
+    font-size: 14px;
+    border: 1px solid currentColor;
+    border-radius: 50%;
   }
 }
 @media (max-width: 370px) {
@@ -886,73 +1013,36 @@ dd {
   }
   .bar .solid,
   .bar .outline {
-    padding: 9px;
+    font-size: 12px;
+    padding: 9px 7px;
+  }
+  .actions,
+  .tools {
+    gap: 5px;
+  }
+  .tools .btn {
+    padding-inline: 8px;
+  }
+  .tabs {
+    padding-inline: 8px;
+    gap: 8px;
+  }
+  .tabs .jump {
+    padding-inline: 6px;
+  }
+  .legend {
+    display: grid;
+    grid-template-columns: auto 1fr;
+    gap: 6px 18px;
+  }
+  .toolbar {
+    grid-template-columns: 1fr;
   }
   .metric .val {
     font-size: 20px;
   }
   .pill {
     font-size: 11px;
-  }
-}
-@media (max-width: 760px) {
-  .timeline {
-    display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    max-height: 226px;
-    gap: 6px;
-  }
-  .step {
-    min-width: 0;
-    padding: 10px 9px;
-    overflow-wrap: anywhere;
-  }
-  .step .num {
-    font-size: 10px;
-    padding: 3px;
-  }
-  .step .topline {
-    gap: 6px;
-  }
-  .step strong {
-    white-space: normal;
-    font-size: 13px;
-  }
-  .step small {
-    margin: 6px 0 0;
-    font-size: 11px;
-  }
-  .grid {
-    width: max-content;
-    min-width: 100%;
-    padding-right: 10px;
-  }
-  .metric .val span {
-    font-size: 0.53em;
-  }
-  .metric:last-child .val {
-    white-space: normal;
-  }
-  .tabs {
-    gap: 18px;
-  }
-  .sub {
-    line-height: 1.6;
-  }
-}
-.cell small {
-  font-size: 10.5px;
-}
-@media (min-width: 761px) {
-  .step {
-    min-width: 207px;
-  }
-  .step strong {
-    white-space: normal;
-    overflow-wrap: anywhere;
-  }
-  .step small {
-    margin-left: 33px;
   }
 }
 .decision {

@@ -52,3 +52,17 @@ The participant challenged whether the live product could handle unfamiliar case
 | Trying a new timetable required manual JSON edits. The reasoning for the final cancellations appeared far below the opening screen. | Add five editable cases, an input guide and a decision summary above the timetable. The budget view separates locked costs, upcoming charges and shortfall. Check the seat boundary at 199 and 200 and compare the 27-event plan with the minimum for 28. |
 
 The revised suite has 42 tests. The browser worker replays all five examples. These figures refer to synthetic tests only. No official qualifying or fresh cases were available.
+
+## Judge walkthrough and corrections · v1.1.1 · 20 December 2026 IST
+
+The participant noticed that the two help links opened the same information. They asked Codex to review the deployed product from a judge’s perspective before making changes. They then requested fixes for every finding and thorough checks that existing behavior and efficiency were preserved.
+
+| What the walkthrough exposed | What changed and how it was checked |
+|---|---|
+| Picking a later incident time replaced a typed budget or selected rooms. The form could offer staff with no shifts left. | Preserve valid choices, flag unavailable ones and disable empty actions. Retest ₹3,75,000, zero, a blank field, two selected rooms, a running event and the final block. |
+| A forced two-block film displaced two short sessions. The cancellation text claimed it preserved count and priority. | Show the requested override, the actual conflicts and the before/after numbers. The test requires retained events to go from 3 to 2 and priority from 12 to 3. Keep the one-step rule explicit and warn before the next replan. |
+| Closing Amphitheatre after the sponsor withdrawal gave incomplete summaries. | Derive counts from the same log. Verify two moves, one restoration, two cancellations and ₹3,49,600 in planned spend. |
+| Switching steps or demos lost comparison context. Imported results opened at the end. | Preserve filters and the last custom case in memory. Recompute from the saved input and restore the selected step. Export a fictional plan from an earlier step and reopen it through the browser file picker. |
+| Repeated controls, repeated cells and narrow layouts made the plan harder to inspect. | Separate usage help, model assumptions, verification and cost calculation. Show a single spanning card per event, fit statuses into phone rows and add direct access to the change log. Check 30 two-block events and the selected step on a long timeline. |
+
+Twenty additional regression tests bring the suite to 62. The original speaker test uses the shared simulated browser controls and retains its behavioral assertions. A separate local comparison ran 100 fictional inputs through the v1.1.0 and v1.1.1 bundled workers, covering 708 stages. Schedules, assignments, spending, priorities, statuses and audit results matched. Only the explanation text differed. This check used the five examples and generated variants, with no access to the organizer’s cases. The optimizer, dependency versions and scoring objective are unchanged.

@@ -28,6 +28,8 @@ let data,
   timer,
   working = false,
   worker,
+  savedCustom,
+  filters = { query: '', status: 'all' },
   history = [];
 const current = () => answer.snapshots[step];
 const roomName = (id) => data.venues.find((v) => v.id === id)?.name ?? id;
@@ -42,14 +44,33 @@ function toast(msg, delay = 3000) {
 function modal(title, body) {
   panel.innerHTML = `<div class="sectionhead"><h2 id="dialogHeading">${esc(title)}</h2><button data-action="close" class="close" aria-label="Close dialog">×</button></div><div class="dialogbody">${body}<p class="error" role="alert"></p></div>`;
   if (!panel.open) panel.showModal();
+  else $('.close').focus({ preventScroll: true });
   panel.scrollTop = 0;
 }
 function message(msg) {
-  if (panel.open && $('.error')) $('.error').textContent = msg;
-  else if (!answer) content.innerHTML = `<p class="alert warn">${esc(msg)}</p>`;
+  if (panel.open && $('.error')) {
+    $('.error').textContent = msg;
+    $('.error').scrollIntoView({ block: 'nearest' });
+  } else if (!answer) content.innerHTML = `<p class="alert warn">${esc(msg)}</p>`;
   else toast(msg, 6000);
 }
-function compute(raw, mode = 'custom', remember = false) {
+// Keep the last custom timeline in this tab without saving scenario data on disk.
+function viewState() {
+  return { data, answer, step, sample, tab, filters, lastSelection };
+}
+function restore(view) {
+  ({ data, answer, step, sample, tab, filters, lastSelection } = view);
+  render();
+}
+function chooseScenario(value) {
+  if (working) return;
+  if (value === 'custom' && savedCustom) {
+    history = savedCustom.history;
+    restore(savedCustom.view);
+    savedCustom = undefined;
+  } else if (value !== 'custom') compute(samples[Number(value)], value);
+}
+function compute(raw, mode = 'custom', remember = false, { selectedStep, selection } = {}) {
   if (working) return;
   working = true;
   content.inert = true;
@@ -84,17 +105,32 @@ function compute(raw, mode = 'custom', remember = false) {
         message(response.error);
         return;
       }
-      if (remember) history.push({ data, answer, step, sample });
+      if (mode !== 'custom' && sample === 'custom') {
+        savedCustom = { view: viewState(), history };
+      }
+      if (remember || (mode === 'custom' && sample === 'custom')) history.push(viewState());
       else history = [];
       if (history.length > 10) history.shift();
+      if (!remember) {
+        filters = { query: '', status: 'all' };
+        lastSelection = selection;
+      }
       data = response.input;
       answer = response.value;
       sample = String(mode);
-      step = answer.snapshots.length - 1;
-      tab = 'schedule';
+      step =
+        Number.isInteger(selectedStep) &&
+        selectedStep >= 0 &&
+        selectedStep < answer.snapshots.length
+          ? selectedStep
+          : answer.snapshots.length - 1;
+      if (!remember) tab = 'schedule';
       panel.close();
       finish();
       render();
+      // On a phone an event can be opened from the log well below the summary.
+      if (remember && $('.decision').getBoundingClientRect().top < 0)
+        $('.metrics').scrollIntoView({ block: 'start' });
     };
     worker.postMessage({ raw, prefix: remember ? answer.snapshots.slice(0, step + 1) : undefined });
   } catch (err) {
@@ -112,6 +148,21 @@ function download(value, file) {
   a.click();
   a.remove();
   setTimeout(() => URL.revokeObjectURL(a.href), 1500);
+}
+function changeCounts(changes) {
+  const counts = { moved: 0, restored: 0, cancelled: 0, restaffed: 0 };
+  for (const c of changes) counts[c.type]++;
+  return Object.entries(counts).filter(([, count]) => count);
+}
+function changeMetric(counts) {
+  const labels = { moved: 'moved', restored: 'back', cancelled: 'out', restaffed: 'restaffed' };
+  const items = counts.length ? counts : [['none', 0]];
+  return items
+    .map(
+      ([type, count]) =>
+        `<span class="count-item">${count}<span> ${labels[type] ?? 'changes'}</span></span>`
+    )
+    .join(' ');
 }
 function render() {
   const r = current(),
@@ -136,20 +187,16 @@ function render() {
     ],
     [
       'This update',
-      r.changes.some((c) => c.type === 'restored')
-        ? `${r.changes.filter((c) => c.type === 'restored').length}<span> back</span> &nbsp;${r.impact.cancellations}<span> out</span>`
-        : r.changes.length && r.changes.every((c) => c.type === 'restaffed')
-          ? `${r.changes.length}<span> restaffed</span>`
-          : `${r.impact.moves}<span> moved</span> &nbsp;${r.impact.cancellations}<span> out</span>`,
+      changeMetric(changeCounts(r.changes)),
       step === 0
-        ? 'Compared with requested slots'
+        ? 'Compared with requested rooms and times'
         : `${r.impact.spendDelta > 0 ? '+' : ''}${money(r.impact.spendDelta)} change in spend`,
     ],
   ];
   content.innerHTML = `<div class="intro"><div><div class="kicker">Operations / ${sample === 'custom' ? 'Custom scenario' : 'Demo scenario'}</div>
     <div class="heading"><h1>${esc(data.name)}</h1><button data-action="audit" class="pill ${verified ? '' : 'warn'}">${verified ? '✓ Checks passed' : '! Review required'}</button></div>
     <p class="sub">${data.attendees.toLocaleString('en-IN')} attendees &nbsp;·&nbsp; ${noun(data.venues.length, 'venue')} &nbsp;·&nbsp; ${noun(data.volunteers.length, 'volunteer')} &nbsp;·&nbsp; ${noun(n, 'event')}</p></div>
-    <div class="tools"><select id="scenario" aria-label="Choose scenario">${options([...samples.map((s, i) => [i, s.name]), ...(sample === 'custom' ? [['custom', 'Custom case']] : [])], sample)}</select>
+    <div class="tools"><select id="scenario" aria-label="Choose scenario">${options([...samples.map((s, i) => [i, s.name]), ...(sample === 'custom' || savedCustom ? [['custom', sample === 'custom' ? 'Custom case' : 'Last custom case']] : [])], sample)}</select>
     ${history.length ? btn('undo', 'Undo') : ''}${btn('incident', '+ Add incident', 'btn primary')}</div></div>
     <nav class="timeline" aria-label="Incident timeline">${answer.snapshots
       .map(
@@ -163,7 +210,7 @@ function render() {
       .join('')}</nav>
     ${!verified ? `<div class="alert warn">${esc(r.audit.violations.join(' · '))}. The current schedule needs review.</div>` : ''}
     ${r.solverStatus !== 'Optimal' && verified ? `<div class="alert warn">${r.solverStatus === 'Model size limit' ? 'This case exceeded the exact solver’s size limit.' : 'Time limit reached.'} ${r.planSource === 'fallback' ? 'The backup planner supplied this schedule.' : 'The solver returned a partial result.'} It passed the checks. A better schedule may exist.</div>` : ''}
-    <section class="metrics">${facts.map(([label, v, note]) => `<div class="metric"><div class="label">${label}</div><div class="val">${v}</div><p>${note}</p></div>`).join('')}</section>
+    <section class="metrics">${facts.map(([label, v, note], i) => `<div class="metric"><div class="label">${label}</div><div class="val${i === 3 ? ' counts' : ''}">${v}</div><p>${note}</p></div>`).join('')}</section>
     ${decision(r)}
     <div class="workspace"><section class="board"><div class="tabs">${[
       ['schedule', 'Schedule'],
@@ -174,10 +221,11 @@ function render() {
         ([id, label]) =>
           `<button data-action="tab" aria-label="${label}" data-tab="${id}" class="tab ${tab === id ? 'on' : ''}" aria-pressed="${tab === id}">${label}${id === 'events' ? `<span>${n}</span>` : ''}</button>`
       )
-      .join('')}</div>
+      .join('')}${btn('changes', 'Changes', 'tab jump')}</div>
     <div id="view">${tab === 'schedule' ? grid(r) : tab === 'crew' ? crew(r) : eventList()}</div></section>
-    <aside class="rail"><div class="sectionhead"><h2>Change log</h2><span class="mono">Step ${String(step).padStart(2, '0')}</span></div>
+    <aside class="rail"><div class="sectionhead"><h2 tabindex="-1">Change log</h2><span class="mono">Step ${String(step).padStart(2, '0')}</span></div>
     <div class="summary"><strong>${esc(r.label)}</strong><div class="sub">${r.afterSlot ? 'After ' + esc(r.afterSlot) + ' · ' : ''}${r.completed} completed · ${noun(r.changes.length, 'change')}</div></div>
+    ${btn('back', 'Back to plan', 'soft jump')}
     ${
       r.changes
         .map(
@@ -189,22 +237,30 @@ function render() {
         .join('') || '<p class="note">No venue, slot or crew changes were needed.</p>'
     }
     <div class="note">${!step && latest ? 'Add an incident to test a new plan.' : latest ? 'Select a previous step to review the decisions.' : 'You are viewing an earlier plan. New incidents branch from this step.'}</div></aside></div>`;
-  const timeline = $('.timeline'),
-    selected = $('.step.active');
-  if (selected)
-    timeline.scrollLeft =
-      selected.offsetLeft - timeline.offsetLeft - (timeline.clientWidth - selected.offsetWidth) / 2;
-  if (selected && timeline.scrollHeight > timeline.clientHeight)
-    timeline.scrollTop = selected.offsetTop - timeline.offsetTop;
+  revealStep();
   if (tab === 'events') filterList();
 }
+function revealStep() {
+  const timeline = $('.timeline'),
+    selected = $('.step.active');
+  if (!selected) return;
+  const rect = selected.getBoundingClientRect(),
+    frame = timeline.getBoundingClientRect();
+  if (rect.bottom > frame.bottom) timeline.scrollTop += rect.bottom - frame.bottom;
+  else if (rect.top < frame.top) timeline.scrollTop += rect.top - frame.top;
+}
+window.addEventListener('resize', revealStep);
 function grid(r) {
   const slots = data.slots;
   const cells = data.venues
     .map((v) => {
+      const eventAt = new Map();
+      r.schedule.forEach((a, i) => {
+        if (a.venue === v.id) for (const slot of a.slots) eventAt.set(slot, i);
+      });
       const items = slots.map((s) => {
-        const a = r.schedule.find((a) => a.venue === v.id && a.slots.includes(s));
-        if (!a) {
+        const i = eventAt.get(s);
+        if (i === undefined) {
           const closed =
             !v.slots.includes(s) ||
             data.updates
@@ -212,20 +268,32 @@ function grid(r) {
               .some((u) => u.venues?.includes(v.id) && u.slots.includes(s));
           return `<div class="cell ${closed ? 'closed' : ''}">${closed ? 'Closed' : ''}</div>`;
         }
-        const e = data.events[eventIndex(a.eventId)];
+        const a = r.schedule[i];
+        // One card spans all occupied blocks, including the running part of a locked session.
+        if (a.slot !== s) return '';
+        const e = data.events[i];
         const style = a.locked
           ? 'done'
           : a.slot !== e.slot || (e.venue && e.venue !== a.venue)
             ? 'moved'
             : 'live';
-        return `<button ${act('event', eventIndex(a.eventId))} class="cell ${style}" title="${esc(a.name)} · ${esc(v.name)} · ${esc(s)}"><span>${esc(a.name)}</span><small>${a.attendance} seats · ${a.staffing.length} crew</small></button>`;
+        const count = a.slots.length;
+        const span = count > 1 ? ` style="grid-column: span ${count}"` : '';
+        const blocks =
+          count > 1
+            ? `<small>${count} blocks · ${esc(a.slot)} through ${esc(a.slots.at(-1))}</small>`
+            : '';
+        const title = esc(`${a.name} · ${v.name} · ${a.slots.join(' / ')}`);
+        return `<button ${act('event', i)} class="cell ${style}"${span} title="${title}">
+          <span class="session${count > 1 ? ' spanning' : ''}"><span>${esc(a.name)}</span>${blocks}<small>${a.attendance} seats · ${a.staffing.length} crew</small></span>
+        </button>`;
       });
       return `<div class="cell room"><b>${esc(v.name)}</b><small>${v.capacity} seats</small></div>${items.join('')}`;
     })
     .join('');
   return `<div class="legend">${[
     ['live', 'Planned'],
-    ['moved', 'Moved'],
+    ['moved', 'Moved from request'],
     ['done', 'Locked'],
     ['closed', 'Closed'],
   ]
@@ -244,7 +312,7 @@ function crew(r) {
     .join('')}</div>`;
 }
 function eventList() {
-  return `<div class="toolbar"><input type="search" placeholder="Search name, room or ID" aria-label="Search events" id="query"><select aria-label="Filter status" id="filter">${options(
+  return `<div class="toolbar"><input type="search" placeholder="Search name, room or ID" aria-label="Search events" id="query" value="${esc(filters.query)}"><select aria-label="Filter status" id="filter">${options(
     [
       ['all', 'All events'],
       ['cancelled', 'Cancelled'],
@@ -252,12 +320,13 @@ function eventList() {
       ['completed', 'Completed'],
       ['in_progress', 'In progress'],
     ],
-    'all'
+    filters.status
   )}</select></div><div class="scroll" id="rows"></div>`;
 }
 function filterList() {
-  const q = $('#query').value.toLowerCase(),
-    status = $('#filter').value;
+  filters = { query: $('#query').value, status: $('#filter').value };
+  const q = filters.query.trim().toLowerCase(),
+    status = filters.status;
   $('#rows').innerHTML =
     current()
       .schedule.map((a, i) => {
@@ -268,7 +337,8 @@ function filterList() {
           return '';
         return `<button ${act('event', i)} class="line"><span><b>${esc(a.name)}</b><small>${esc(a.eventId)} · Priority ${a.priority}</small></span><span>${esc(roomName(a.venue) || 'Unassigned')}<small>${esc(a.slot || '—')}</small></span><span>${money(a.cost)}<small>${a.staffing.length} crew</small></span><span class="tag ${a.locked ? 'done' : a.slot ? 'live' : 'lost'}">${esc(a.status.replace('_', ' '))}</span></button>`;
       })
-      .join('') || '<p class="detail">No events match these filters.</p>';
+      .join('') ||
+    `<p class="detail">No events match these filters. ${btn('resetFilters', 'Clear filters', 'soft')}</p>`;
 }
 
 function facts(items) {
@@ -279,16 +349,18 @@ function detail(i) {
     a = r.schedule[i],
     e = data.events[i],
     v = data.venues.find((v) => v.id === a.venue);
-  const change = answer.snapshots
+  const changedAt = answer.snapshots
     .slice(0, step + 1)
-    .reverse()
-    .flatMap((s) => s.changes)
-    .find((c) => c.eventId === e.id);
+    .findLast((s) => s.changes.some((c) => c.eventId === e.id));
+  const change = changedAt?.changes.find((c) => c.eventId === e.id);
+  const historical = changedAt && changedAt.step !== step && a.reason !== change.reason;
   const revoked = data.updates.slice(0, step).some((u) => u.events?.includes(e.id));
+  const canProtect = !a.slot && step < 20 && eligibleEvent(a);
   modal(
     a.name,
     `<h3>${esc(a.eventId)} · ${esc(a.status.replace('_', ' '))}</h3>
-    ${a.reason || change ? `<p class="hint">${esc(a.reason || change.reason)}</p>` : ''}
+    ${a.reason || (change && !historical) ? `<p class="hint">${esc(a.reason || change.reason)}</p>` : ''}
+    ${historical ? `<p><strong>Step ${changedAt.step} · ${esc(changedAt.label)}</strong><br>${esc(change.reason)}</p>` : ''}
     ${facts([
       ['Requested', `${e.slot} · ${roomName(e.venue) || 'Any room'}`],
       ['Assigned', a.slot ? `${a.slots.join(' / ')} · ${v.name}` : 'None'],
@@ -300,14 +372,18 @@ function detail(i) {
       ['Event + venue', a.slot ? money(e.cost) + ' + ' + money(v.cost * e.duration) : 'No charge'],
       ['Total', money(a.cost)],
     ])}
-    ${a.locked ? '<p>This session has started. Its assignment and cost are locked.</p>' : revoked ? '<p>The organizer has withdrawn this session.</p>' : !a.slot ? `<p>Try protecting this event. Relay will put it first while enforcing all constraints. You can undo the comparison.</p><div class="controls"><button ${act('protect', i)} class="btn primary">Try protecting this event</button></div>` : ''}`
+    ${a.locked ? '<p>This session has started. Its assignment and cost are locked.</p>' : revoked ? '<p>The organizer has withdrawn this session.</p>' : canProtect ? `<p>Give this event first choice <strong>for one replan only</strong>. All limits still apply. The next incident resets priority. ${step < answer.snapshots.length - 1 ? 'This replaces later steps in the preview. ' : ''}Undo restores the original plan.</p><div class="controls"><button ${act('protect', i)} class="btn primary">Try protecting this event</button></div>` : ''}`
   );
 }
 function decision(r) {
   const b = r.nextEvent;
+  const counts = changeCounts(r.changes);
+  const breakdown = counts.map(([type, count]) => count + ' ' + type).join(' · ');
+  const prior = answer.snapshots[step - 1];
   let title = 'Why this plan',
     note = '',
-    action = 'View checks ↗';
+    includeCounts = counts.length > 1;
+  const action = r.audit.passed && b.cause === 'budget' ? 'See the calculation ↗' : '';
   const u = data.updates[step - 1];
   if (!r.audit.passed) {
     title = 'Funding gap';
@@ -317,14 +393,17 @@ function decision(r) {
     const lost = r.changes
       .filter((c) => c.type === 'cancelled')
       .map((c) => r.schedule[eventIndex(c.eventId)].name);
-    title = r.protection.achieved ? 'Event protected' : 'Cannot protect';
+    const restored = r.changes.some((c) => c.eventId === event.eventId && c.type === 'restored');
+    title = r.protection.achieved ? 'Protected for this step only' : 'Cannot protect';
     note = r.protection.achieved
-      ? `${event.name} stays in the plan. ${lost.length ? 'Displaced ' + lost.slice(0, 3).join(', ') + (lost.length > 3 ? ' and ' + (lost.length - 3) + ' more' : '') + '.' : 'No other event was dropped.'}${r.impact.spendDelta < 0 ? ' Saved ' + money(-r.impact.spendDelta) + '.' : ''}`
+      ? `${event.name} ${restored ? 'returns to' : 'stays in'} the plan. ${lost.length ? 'Displaced ' + lost.slice(0, 3).join(', ') + (lost.length > 3 ? ' and ' + (lost.length - 3) + ' more' : '') + '.' : 'No other event was dropped.'} Retained ${prior.retained} → ${r.retained} · Priority ${prior.priorityKept} → ${r.priorityKept}.`
       : event.reason;
+    // The usual swap already names the restored and displaced sessions.
+    if (r.protection.achieved && restored && r.changes.length === 1 + lost.length)
+      includeCounts = false;
   } else if (b.cause === 'budget') {
     title = 'Why stop at ' + r.retained + '?';
     note = `Keeping ${noun(b.target, 'event')} would cost at least ${money(b.minimum)} with current commitments. That’s ${money(b.gap)} over budget.`;
-    action = 'See the calculation ↗';
   } else if (
     u?.type === 'advance' &&
     r.completed === r.retained &&
@@ -346,7 +425,8 @@ function decision(r) {
       (c.type === 'moved' ? ' Now in ' + roomName(c.to.venue) + ' at ' + c.to.slot + '.' : '');
   } else if (u?.venues) {
     title = 'Room closures';
-    note = `${noun(r.impact.moves, 'event')} moved and ${r.impact.cancellations} cancelled. ${r.completed} completed sessions stayed fixed.`;
+    note = `${breakdown || 'No changes needed'}. ${noun(r.completed, 'completed session')} stayed fixed.`;
+    includeCounts = false;
   } else if (!step && r.impact.moves && r.retained === data.events.length) {
     const charges = r.schedule.map((a, i) => {
       const e = data.events[i],
@@ -370,7 +450,12 @@ function decision(r) {
     note =
       'Relay prioritizes event count, then priority. Open a cancelled event to explore the trade-off.';
   }
-  return `<section class="decision" aria-label="Decision summary"><strong>${esc(title)}</strong><span>${esc(note)}</span>${btn('audit', action, 'soft')}</section>`;
+  if (includeCounts) note += ' ' + breakdown + '.';
+  if (prior?.protection?.achieved && prior.protection.eventId !== r.protection?.eventId) {
+    const previous = r.schedule[eventIndex(prior.protection.eventId)];
+    if (!previous.locked) note += ` The previous priority override for ${previous.name} has ended.`;
+  }
+  return `<section class="decision" aria-label="Decision summary"><strong>${esc(title)}</strong><span>${esc(note)}</span>${action ? btn('calculation', action, 'soft') : ''}</section>`;
 }
 function fundingBars(r) {
   const b = r.nextEvent;
@@ -380,6 +465,30 @@ function fundingBars(r) {
     `<div class="row"><strong>${noun(n, 'event')} · ${label}</strong><span>${money(price)}</span></div><div class="cost-track"><i style="width:${percent(r.committed)}%"></i><i style="width:${percent(Math.min(price, r.budget) - r.committed)}%"></i><i style="width:${percent(Math.max(0, price - r.budget))}%"></i><b style="left:${percent(r.budget)}%"></b></div>`;
   return `<section class="funding"><h3>${money(r.budget)} budget</h3>${line(r.retained, r.totalSpend, 'planned')}${line(b.target, b.minimum, 'minimum')}<div class="key"><span>Locked</span><span>Upcoming</span><span>${money(b.gap)} over</span></div></section>`;
 }
+function calculationView() {
+  const r = current(),
+    b = r.nextEvent;
+  if (b.cause !== 'budget' || !r.audit.passed) return;
+  modal(
+    'Budget calculation',
+    `${fundingBars(r)}
+    <h3>Why ${noun(b.target, 'event')} would exceed the budget</h3>
+    <p>The line marks the budget. Even if rooms could host simultaneous events and staffing were unlimited, the ${b.cheapest.length} lowest remaining charges would add at least ${money(b.minimum - r.committed)}.</p>
+    ${facts([
+      ['Locked charges', money(r.committed)],
+      ['Minimum new charges', money(b.minimum - r.committed)],
+      ['Minimum total', money(b.minimum)],
+      ['Budget', money(r.budget)],
+      ['Minimum shortfall', money(b.gap)],
+    ])}
+    <details><summary>Show minimum charges by event</summary>${facts(
+      b.cheapest.map((a) => [
+        a.eventId + ' · ' + r.schedule[eventIndex(a.eventId)].name,
+        money(a.cost),
+      ])
+    )}</details>`
+  );
+}
 function auditView() {
   const r = current(),
     a = r.audit;
@@ -387,7 +496,6 @@ function auditView() {
     'Plan verification',
     `<h3>${esc(r.label)}</h3>
     <p>${a.passed ? 'The independent checker found no constraint violations.' : esc(a.violations.join(' · '))}</p>
-    ${fundingBars(r)}
     ${facts([
       ['Solver', r.solverStatus],
       ['Event records', a.eventsChecked],
@@ -402,20 +510,7 @@ function auditView() {
       ['Available budget', money(r.budget)],
       ['Balance', money(r.remainingFunds)],
     ])}
-    ${
-      r.nextEvent.cause === 'budget' && r.audit.passed
-        ? `<h3>Cost floor for ${r.nextEvent.target} events</h3><p>Start with ${money(r.committed)} in locked charges. Take the ${r.nextEvent.cheapest.length} cheapest upcoming events at their lowest available room rates. Even allowing double bookings and ignoring staffing, they require at least ${money(r.nextEvent.minimum - r.committed)} more.</p><details><summary>Show minimum charges by event</summary>${facts(
-            r.nextEvent.cheapest
-              .map((a) => [a.eventId, money(a.cost)])
-              .concat([
-                ['Including locked costs', money(r.nextEvent.minimum)],
-                ['Minimum shortfall', money(r.nextEvent.gap)],
-              ])
-          )}</details>`
-        : ''
-    }
-    <h3>How the plan is chosen</h3>
-    <p>First keep started sessions fixed. Among feasible plans, maximize event count, then priority. Compare costs against the funds per pending event and weigh the savings against room fit and schedule changes. A protection request gives one event first choice for this step.</p>
+    <h3>What was checked</h3>
     <p>Checks cover room size and availability, shifts, shared speakers, audience limits, double bookings, cost totals, locked sessions and change records.</p>
     <p class="hint">“Optimal” means the solver reached the best objective for these inputs and rules. It does not predict a judging score.</p>`
   );
@@ -466,7 +561,7 @@ function editor() {
       <label class="field">Scenario JSON<textarea id="json" spellcheck="false"></textarea></label>
       <div class="row">${btn('sample', 'Use workshop example', 'soft')}${btn('copydraft', 'Replace with quick test', 'soft')}</div>
     </section>
-    <div class="controls runner">${btn('run', 'Run case', 'btn primary')}${btn('input', 'Save input')}<span class="note">Runs locally. Export first to keep the current timeline.</span></div>`
+    <div class="controls runner">${btn('run', 'Run case', 'btn primary')}${btn('input', 'Save input')}<span class="note" id="runHint"></span></div>`
   );
   loadPreset();
   showEditor(false);
@@ -479,12 +574,20 @@ function showEditor(raw) {
   $('#panel [data-action="copydraft"]').hidden = !$('#json').dataset.edited;
   $('#guided').hidden = raw;
   $('#raw').hidden = !raw;
+  updateRunHint();
   for (const [mode, on] of [
     ['guided', !raw],
     ['raw', raw],
   ])
     $('#panel [data-action="' + mode + '"]').setAttribute('aria-pressed', String(on));
   $('.error').textContent = '';
+}
+function updateRunHint() {
+  $('#runHint').textContent = $('#json').dataset.edited
+    ? $('#guided').hidden
+      ? 'Run case uses this JSON. Quick test has a separate draft.'
+      : 'Run case uses these fields. Your JSON draft is separate.'
+    : 'Runs in this tab. Export your plan before leaving.';
 }
 function loadPreset() {
   const k = $('#preset').value;
@@ -577,81 +680,155 @@ function incident() {
       ],
       'close_venues'
     )}</select></label>
+    <p id="protectionNote" class="hint" hidden></p>
     <div id="params"></div><div class="controls">${btn('apply', 'Replan festival', 'btn primary')}${btn('close', 'Cancel')}</div>`
   );
-  fields();
+  // Keep each draft in this dialog, even if a time change temporarily removes all choices.
+  const choices = new Map();
+  $('#when').onchange = $('#kind').onchange = () => fields(choices);
+  fields(choices);
 }
-function fields() {
+function eligibleEvent(a, start = data.slots.indexOf(current().afterSlot) + 1) {
+  if (data.updates.slice(0, step).some((u) => u.events?.includes(a.eventId))) return false;
+  if (a.slot) return data.slots.indexOf(a.slot) >= start;
+  const e = data.events.find((e) => e.id === a.eventId);
+  return e.allowedSlots.some((slot) => {
+    const t = data.slots.indexOf(slot);
+    return t >= start && t + e.duration <= data.slots.length;
+  });
+}
+function fields(choices) {
   const kind = $('#kind').value,
     r = current(),
     after = $('#when').value,
-    start = data.slots.indexOf(after) + 1;
-  const candidates = r.schedule.filter((a, i) => {
-    if (data.updates.slice(0, step).some((u) => u.events?.includes(a.eventId))) return false;
-    if (a.slot) return data.slots.indexOf(a.slot) >= start;
-    // A dropped session can return only if a permitted start still fits later in the day.
-    const e = data.events[i];
-    return e.allowedSlots.some((slot) => {
-      const t = data.slots.indexOf(slot);
-      return t >= start && t + e.duration <= data.slots.length;
-    });
+    start = data.slots.indexOf(after) + 1,
+    params = $('#params'),
+    apply = $('#panel [data-action="apply"]');
+  $('#panel .error').textContent = '';
+  const prior =
+    r.protection?.achieved && r.schedule.find((a) => a.eventId === r.protection.eventId);
+  const reminder = $('#protectionNote');
+  const expires = prior && data.slots.indexOf(prior.slot) >= start;
+  reminder.textContent =
+    kind === 'protect_event'
+      ? (expires ? 'This replaces protection for ' + prior.name + '. ' : '') +
+        'The selected event gets first priority for this step only. The next update can change the plan.'
+      : expires
+        ? 'Protection for ' + prior.name + ' ends with this update. Its place may change.'
+        : '';
+  reminder.hidden = !reminder.textContent;
+
+  if (kind === 'set_budget') {
+    // Leave the input itself in place while editing the time, including a blank or partial number.
+    if ($('#param')?.type === 'number') return;
+    params.innerHTML = `<label class="field">New total budget in INR<input type="number" id="param" required min="0" max="100000000" value="${esc(choices.get(kind) ?? r.budget)}"></label><p class="note">Use whole rupees, including money already committed.</p>`;
+    const budget = $('#param');
+    budget.oninput = () => {
+      choices.set(kind, budget.value);
+      apply.disabled = !budget.validity.valid;
+    };
+    apply.disabled = !budget.validity.valid;
+    return;
+  }
+  if (kind === 'advance') {
+    const cursor = data.slots.indexOf(r.afterSlot) + 1;
+    apply.disabled = start <= cursor;
+    params.innerHTML = `<p class="note">${
+      cursor === data.slots.length
+        ? 'The last block is complete. Select an earlier step to replay the day.'
+        : apply.disabled
+          ? 'Choose a later point in time to advance.'
+          : 'Sessions that have started by then will be locked.'
+    }</p>`;
+    return;
+  }
+
+  // A room closure, absence or speaker withdrawal cannot interrupt a running session.
+  const running = r.schedule.filter((a) => {
+    const t = data.slots.indexOf(a.slot);
+    return t >= 0 && t < start && t + a.slots.length > start;
   });
-  const activeRooms = data.venues.filter((v) =>
-    v.slots
-      .slice()
-      .some(
-        (s) =>
-          data.slots.indexOf(s) >= start &&
-          !data.updates.slice(0, step).some((u) => u.venues?.includes(v.id) && u.slots.includes(s))
-      )
-  );
-  let field = '',
-    canApply = true;
-  const select = (label, items, multiple = false) =>
-    `<label class="field">${label}<select id="param" ${multiple ? 'multiple size="5"' : ''}>${options(items, items[0]?.[0])}</select></label>`;
-  if (kind === 'close_venues')
-    field =
-      select(
-        'Rooms to close for the remaining day',
-        activeRooms.map((v) => [v.id, v.name + ' · ' + v.capacity + ' seats']),
-        true
-      ) + '<p class="note">Select one or more rooms. Use ⌘ or Ctrl for multiple selections.</p>';
-  else if (kind === 'set_budget')
-    field = `<label class="field">New total budget in INR<input type="number" id="param" min="0" max="100000000" value="${r.budget}"></label><p class="note">Includes money already committed.</p>`;
-  else if (kind === 'speaker_cancel') {
+  const updates = data.updates.slice(0, step);
+  const available = (key) =>
+    data[key].filter(
+      (v) =>
+        !running.some((a) => (key === 'venues' ? a.venue === v.id : a.staffing.includes(v.id))) &&
+        v.slots.some(
+          (s) =>
+            data.slots.indexOf(s) >= start &&
+            !updates.some((u) => u[key]?.includes(v.id) && u.slots.includes(s))
+        )
+    );
+  const candidates = r.schedule.filter((a) => eligibleEvent(a, start));
+  let label,
+    items,
+    empty,
+    note = '';
+  const multiple = kind === 'close_venues';
+  if (multiple) {
+    label = 'Rooms to close for the remaining day';
+    items = available('venues').map((v) => [v.id, v.name + ' · ' + v.capacity + ' seats']);
+    empty = 'No rooms can close at this time. Check for remaining blocks and running sessions.';
+    note = 'Select one or more rooms. Use ⌘ or Ctrl for multiple selections on a computer.';
+  } else if (kind === 'volunteer_absent') {
+    label = 'Unavailable volunteer';
+    items = available('volunteers').map((v) => [
+      v.id,
+      v.name === v.id ? v.id : v.name + ' · ' + v.id,
+    ]);
+    empty = 'No volunteers have remaining shifts outside ongoing sessions.';
+    note = 'Only volunteers with shifts left and no session in progress are listed.';
+  } else if (kind === 'speaker_cancel') {
     const speakers = new Map();
     for (const a of candidates)
-      if (a.speaker) speakers.set(a.speaker, (speakers.get(a.speaker) ?? 0) + 1);
-    canApply = speakers.size > 0;
-    field = canApply
-      ? select(
-          'Speaker',
-          [...speakers].map(([id, count]) => [id, id + ' · ' + noun(count, 'session')])
-        ) +
-        '<p class="note">Withdraw all remaining sessions for this speaker. Choose Cancel one event to remove just one session.</p>'
-      : '<p class="note">No named speaker has remaining sessions. Choose Cancel one event to withdraw an individual session.</p>';
-  } else if (kind === 'volunteer_absent')
-    field = select(
-      'Unavailable volunteer',
-      data.volunteers.map((v) => [v.id, v.name])
-    );
-  else if (kind === 'advance') field = '<p>Select a completed time block above.</p>';
-  else {
-    canApply = candidates.length > 0;
-    field = canApply
-      ? select(
-          'Event',
-          candidates.map((a) => [
-            a.eventId,
-            (a.name === a.eventId ? a.name : a.name + ' (' + a.eventId + ')') +
-              (a.slot ? ' · ' + a.slot : ' · currently out'),
-          ])
-        )
-      : '<p class="note">No remaining events at this point in the day.</p>';
+      if (a.speaker && !running.some((live) => live.speaker === a.speaker))
+        speakers.set(a.speaker, (speakers.get(a.speaker) ?? 0) + 1);
+    label = 'Speaker';
+    items = [...speakers].map(([id, count]) => [id, id + ' · ' + noun(count, 'session')]);
+    empty = 'No named speaker can withdraw at this time. Running sessions stay fixed.';
+    note =
+      'Withdraw all remaining sessions for this speaker. Choose Cancel one event to remove just one session.';
+  } else {
+    label = 'Event';
+    items = candidates.map((a) => [
+      a.eventId,
+      (a.name === a.eventId ? a.name : a.name + ' (' + a.eventId + ')') +
+        (a.slot ? ' · ' + a.slot : ' · currently out'),
+    ]);
+    empty = 'No remaining events at this point in the day.';
   }
-  $('#params').innerHTML = field;
-  $('#panel [data-action="apply"]').disabled = !canApply;
-  $('#panel .error').textContent = '';
+
+  if (!items.length) {
+    params.innerHTML = `<p class="note" role="status">${empty}</p>`;
+    apply.disabled = true;
+    return;
+  }
+  if (!choices.has(kind)) choices.set(kind, new Set([items[0][0]]));
+  const wanted = choices.get(kind);
+  const kept = items.filter(([id]) => wanted.has(id));
+  const missing = kept.length < wanted.size;
+  const prompt =
+    !multiple && !kept.length ? '<option value="" disabled selected>Choose again</option>' : '';
+  const warning = missing
+    ? `<p class="hint" id="unavailable" role="status">${
+        kept.length
+          ? 'Some rooms are unavailable at this time. Only the highlighted rooms will close.'
+          : 'Your previous choice is unavailable at this time. Select another option or change the time.'
+      }</p>`
+    : '';
+  params.innerHTML = `<label class="field">${label}<select id="param" ${multiple ? 'multiple size="5"' : ''}>${prompt}${items
+    .map(
+      ([id, name]) =>
+        `<option value="${esc(id)}" ${wanted.has(id) ? 'selected' : ''}>${esc(name)}</option>`
+    )
+    .join('')}</select></label>${warning}${note ? '<p class="note">' + note + '</p>' : ''}`;
+  apply.disabled = !kept.length;
+  const select = $('#param');
+  select.onchange = () => {
+    choices.set(kind, new Set([...select.selectedOptions].map((o) => o.value)));
+    apply.disabled = !select.value;
+    $('#unavailable')?.remove();
+  };
 }
 function branch(update) {
   compute({ ...data, updates: [...data.updates.slice(0, step), update] }, 'custom', true);
@@ -693,9 +870,17 @@ function guide() {
   modal(
     'How Relay works',
     `<h3>Replay a festival</h3><p>Select a step to compare the plan before and after a disruption. Inspect any event to see its room, cost and crew. The Crew tab shows spare volunteers by shift.</p>
-    <h3>Test a change</h3><p>Choose Open case → Quick test to edit budgets, room sizes, costs and event needs. Use JSON or file for your own timetable. To compare decisions, select a cancelled event and try protecting it. Undo returns to the original timeline.</p>
-    <h3>Decision rules</h3><p>Relay maximizes event count, then total priority, then favors cost savings, fewer moves and good room fit. Protecting one event moves it to the first priority for that step. Capacity, shifts, speaker conflicts and budget remain binding.</p>
-    <h3>What gets counted</h3><p>Retained includes finished, running and scheduled events. Completed only counts blocks that have ended. A block is a distinct time interval. Venue charges apply per block. Volunteers have interchangeable skills within their shifts.</p>
+    <h3>Try a change</h3><p>Choose Add incident to close a room, change funding or withdraw a speaker. Select a cancelled event in Events or the change log to give it first choice for one replan. Undo restores your previous plan.</p>
+    <h3>Check the result</h3><p>Open the badge next to the festival name to review constraint checks. When budget alone rules out one more session, See the calculation shows the minimum shortfall.</p>
+    <h3>Run your own case</h3><p>Choose Open case → Quick test to edit a demo, or JSON or file for your own timetable. Switching to a demo keeps your last custom case in the scenario menu for this tab. Export plan before leaving to keep your work.</p>`
+  );
+}
+function modelView() {
+  modal(
+    'Model & assumptions',
+    `<h3>Decision rules</h3><p>Relay locks started sessions, then maximizes event count and total priority in that order. It weighs savings, schedule changes and room fit to break ties. An operator can give one event first choice for one step. The next replan returns to normal priorities.</p>
+    <h3>What gets counted</h3><p>Retained includes finished, running and scheduled events. Completed counts events whose final block has ended. Each event incurs its fixed cost once and a room charge for every block it occupies.</p>
+    <h3>Constraints and limits</h3><p>Headcounts stay fixed. Rooms, shifts, speakers, groups, audience limits and budgets must fit. Volunteers have interchangeable skills and stay with a session throughout. Blocks include setup time. A cut below committed costs suspends new spending and flags the shortfall.</p>
     <h3>Test evidence</h3><p>The planner matched exhaustive search on 250 small single-block cases and all 500 steps in 100 mixed-duration cases for event count and priority. These are local tests. Large or time-limited cases use an audited backup when needed, with no guarantee of optimality.</p>
     <p class="hint">Runs in your browser with the HiGHS mixed-integer solver. No account, keys or network connection are needed once loaded.</p>`
   );
@@ -720,11 +905,31 @@ document.addEventListener('click', (ev) => {
       render();
       $('.tab.on')?.focus({ preventScroll: true });
       break;
+    case 'changes':
+      $('.rail h2').focus({ preventScroll: true });
+      $('.rail').scrollIntoView({ block: 'start' });
+      break;
+    case 'back':
+      $('.tab.on').focus({ preventScroll: true });
+      $('.board').scrollIntoView({ block: 'start' });
+      break;
+    case 'resetFilters':
+      $('#query').value = '';
+      $('#filter').value = 'all';
+      filterList();
+      $('#query').focus();
+      break;
     case 'event':
       detail(Number(i));
       break;
     case 'guide':
       guide();
+      break;
+    case 'model':
+      modelView();
+      break;
+    case 'calculation':
+      calculationView();
       break;
     case 'audit':
       auditView();
@@ -747,14 +952,13 @@ document.addEventListener('click', (ev) => {
       applyIncident();
       break;
     case 'protect':
+      if (step >= 20 || !eligibleEvent(current().schedule[Number(i)])) return;
       branch({ type: 'protect_event', event: data.events[Number(i)].id, label: 'Protected event' });
       break;
     case 'undo': {
       const prev = history.pop();
       if (!prev) return;
-      ({ data, answer, step, sample } = prev);
-      tab = 'schedule';
-      render();
+      restore(prev);
       break;
     }
     case 'sample':
@@ -764,6 +968,7 @@ document.addEventListener('click', (ev) => {
     case 'copydraft':
       $('#json').value = JSON.stringify(draft, null, 2);
       delete $('#json').dataset.edited;
+      updateRunHint();
       $('#panel [data-action="copydraft"]').hidden = true;
       $('#file').value = '';
       $('.error').textContent = '';
@@ -780,14 +985,17 @@ document.addEventListener('click', (ev) => {
           throw new Error('Use a scenario under 512 KiB.');
         if (action === 'input') download(raw, 'relay-input.json');
         else {
-          lastSelection = $('#guided').hidden
+          const selection = $('#guided').hidden
             ? null
             : {
                 name: draft.name,
                 event: draft.events[$('#editEvent').value].id,
                 venue: draft.venues[$('#editRoom').value].id,
               };
-          compute(raw);
+          compute(raw, 'custom', false, {
+            selection,
+            selectedStep: obj?.input ? obj.selectedStep : undefined,
+          });
         }
       } catch (err) {
         message(err.message);
@@ -801,14 +1009,15 @@ document.addEventListener('change', async (e) => {
   if (t.id === 'preset') loadPreset();
   if (t.id === 'editEvent') setEventFields();
   if (t.id === 'editRoom') setRoomFields();
-  if (t.id === 'scenario' && t.value !== 'custom') compute(samples[Number(t.value)], t.value);
+  if (t.id === 'scenario') chooseScenario(t.value);
   if (t.id === 'filter') filterList();
-  if (t.id === 'kind' || t.id === 'when') fields();
   if (t.id === 'file' && t.files[0]) {
     try {
       if (t.files[0].size > 5242880) throw new Error('File exceeds 5 MiB.');
       const obj = JSON.parse(await t.files[0].text());
-      $('#json').value = JSON.stringify(obj?.input ?? obj, null, 2);
+      if (!t.isConnected) return;
+      const payload = obj?.input ? { input: obj.input, selectedStep: obj.selectedStep } : obj;
+      $('#json').value = JSON.stringify(payload, null, 2);
       markEdited();
       $('.error').textContent = '';
     } catch (err) {
@@ -818,6 +1027,7 @@ document.addEventListener('change', async (e) => {
 });
 function markEdited() {
   $('#json').dataset.edited = '1';
+  updateRunHint();
   $('#panel [data-action="copydraft"]').hidden = false;
   $('.error').textContent = '';
 }

@@ -5,7 +5,7 @@
 **Klymb Vibe Code Hackathon 2026 · Problem 3, The Crisis Manager**
 The question Relay answers is how much of a festival can still go ahead after rooms, speakers and funding disappear. It returns a schedule with named volunteer IDs, a reconciled budget and a separate change log after every disruption.
 
-**Deployed revision** — [v1.1.0](https://github.com/Raghuvansyn/relay-festival/commit/v1.1.0). GitHub Pages serves the checked-in `docs/` directory from that revision. The UI and solver run in the browser, including offline after saving the HTML file. No sign-in, analytics, API keys or paid services.
+**Deployed revision** — [v1.1.1](https://github.com/Raghuvansyn/relay-festival/tree/v1.1.1). GitHub Pages serves the checked-in `docs/` directory from that revision. The UI and solver run in the browser, including offline after saving the HTML file. No sign-in, analytics, API keys or paid services.
 
 ## Run a fresh case
 
@@ -23,9 +23,17 @@ On the [live site](https://raghuvansyn.github.io/relay-festival/), choose **Open
 
 1. Start with **Pulse Fest**. Click **Initial plan**, then **Two rooms closed**. Five events move. Scroll to North Hall and open **Music workshop** to check its 200 attendees, 220 seats and crew.
 2. Click **Sponsor withdraws**. The budget drops to ₹3,50,000. Fourteen completed events stay locked. **See the calculation** shows why keeping 28 would cost at least ₹3,68,850.
-3. Open the cancelled **Band battle** in the change log. Choose **Try protecting this event**. The band returns, the closing concert drops out, and total spend changes to ₹3,49,350. Click **Undo** to restore the original.
+3. Open the cancelled **Band battle** in the change log. Choose **Try protecting this event**. The band returns, the closing concert drops out, and total spend changes to ₹3,49,350. Protection lasts for this replan only. A later update can change unstarted sessions. Click **Undo** to restore the original.
 4. Choose **Workshop rescue** to test the organizer’s example. The open 120-seat lab cannot hold 200 people. The 220-seat hall works. Close that hall with **Add incident** to see the cancellation.
 5. Use **Crew** for unassigned IDs and **Export plan** for a complete replayable record. All inputs in this repository are fictional.
+
+## Reviewing changes
+
+- **How it works** explains the controls. **Model & assumptions** in the footer describes the objective, limits and evidence. The **Checks passed** badge opens the assignment and budget audit. **See the calculation** opens the separate cost comparison when funds rule out an extra session.
+- **This update** counts moves, restorations, cancellations and crew changes at the selected step. The blue timetable color compares each assignment with its original request. Each multi-block session has one card spanning its occupied blocks.
+- To check a mixed update, start at **Pulse Fest → Sponsor withdraws**. Close only **Amphitheatre** after 12:00. Two events move, one returns and two drop out. The plan keeps 26 events for ₹3,49,600. On smaller screens use **Changes** to jump to the log and **Back to plan** to return.
+- Searching **Events** keeps your filters as you move between steps and tabs. Changing the time in **Add incident** preserves valid selections. Unavailable options are flagged, and elapsed sessions cannot be protected.
+- Switching to a demo keeps the most recent custom timeline under **Last custom case** for the current tab. Export before refreshing or closing. Loading an exported plan recomputes the timeline from its input, then opens the saved step if it exists. An input alone opens at its final step.
 
 ## What happened in the demo
 
@@ -109,7 +117,9 @@ A size-limited or time-limited plan must still pass the checker. Relay labels th
 
 ## Evidence and disclosure
 
-The suite has 42 tests, including [budget regressions](test/budget-efficiency.test.js), [multi-block and size limits](test/scale.test.js) and a [speaker control test](test/speaker.test.js). The [browser worker test](test/browser-build.test.js) compares each of the five shipped examples and its replay with the Node engine.
+The suite has 62 tests, including [budget regressions](test/budget-efficiency.test.js), [multi-block and size limits](test/scale.test.js) and a [speaker control test](test/speaker.test.js). The [browser worker test](test/browser-build.test.js) compares each of the five shipped examples and its replay with the Node engine.
+
+- [Interface](test/interface.test.js), [incident form](test/incident-form.test.js), [timetable](test/grid.test.js) and [explanation](test/reason-review.test.js) regressions exercise selection retention, end-of-day states, simultaneous changes, multi-block spans and a forced trade-off where event count and priority both fall. UI unit tests use simulated controls. The release was also checked in a browser at 320, 390, 768 and 1280 CSS pixels.
 
 - [Exhaustive comparison](test/oracle.test.js) enumerated 25,252 feasible schedules across 250 seeded single-block cases. Relay matched every best count and priority total. It retained 624 events against 562 for a first-feasible input-order baseline, winning on count in 61 cases.
 - [A second exhaustive comparison](test/replay-oracle.test.js) enumerated 156,466 feasible schedules and named crews for 100 small multi-block scenarios. It matched event count and priority at all 500 stages, including speaker loss, room closure, staff absence and a funding cut. Each comparison fixes past events to the prior plan.

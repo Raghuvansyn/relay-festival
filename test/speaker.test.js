@@ -1,24 +1,16 @@
 'use strict';
 const test = require('node:test');
 const assert = require('node:assert/strict');
-const fs = require('node:fs');
-const vm = require('node:vm');
+const { loadUI } = require('./ui-runtime');
 const { normalize } = require('../lib/input');
 const { run } = require('../lib/engine');
 
 // A synchronous worker stand-in passes the UI handlers’ actual messages
 // to the same engine as the demo.
 function incidentForm(input, solver) {
-  const nodes = { '#content': { setAttribute() {} }, '#panel': { close() {} } };
-  const el = (key) => (nodes[key] ??= {});
   let latest;
-  const ui = {
-    source: '',
+  const ui = loadUI({
     samples: [input],
-    Blob,
-    URL,
-    clearTimeout,
-    document: { querySelector: el, addEventListener() {} },
     Worker: class {
       postMessage({ raw, prefix }) {
         const value = run(raw, solver, { prefix });
@@ -26,13 +18,15 @@ function incidentForm(input, solver) {
         this.onmessage({ data: { input: normalize(raw), value } });
       }
     },
-  };
-  vm.runInNewContext(fs.readFileSync('public/app.js', 'utf8'), ui);
+  });
+  const el = ui.document.querySelector;
+  ui.run("compute(samples[0], '0')");
   el('#when').value = 'Morning';
   return {
     show(type) {
+      ui.incident();
       el('#kind').value = type;
-      ui.fields();
+      el('#kind').onchange();
       return el('#params').innerHTML;
     },
     apply(value) {

@@ -1,6 +1,6 @@
 {
   "name": "relay-festival",
-  "version": "1.1.0",
+  "version": "1.1.1",
   "private": true,
   "description": "Festival recovery planner for Klymb Vibe Code 2026, problem 3",
   "engines": { "node": ">=20" },
